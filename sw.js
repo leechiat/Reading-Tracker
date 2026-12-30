@@ -1,4 +1,4 @@
-const CACHE_NAME = 'antigravity-reading-v2';
+const CACHE_NAME = 'antigravity-reading-v3';
 const SHELL_ASSETS = [
   './',
   './index.html',
