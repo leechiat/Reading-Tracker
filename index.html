@@ -1,0 +1,2718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#faf6ef" id="metaThemeColor" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Antigravity Reading</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #faf6ef;
+      --bg-bar: rgba(250, 246, 239, 0.94);
+      --surface: #ffffff;
+      --surface2: #f0e9dd;
+      --text: #211a13;
+      --dim: #7a6f61;
+      --border: #e6ddd0;
+      --divider: #eee7dc;
+      --accent: #2f4a3c;
+      --accent-fg: #ffffff;
+      --accent-soft: rgba(47, 74, 60, 0.11);
+      --accent-ring: rgba(47, 74, 60, 0.28);
+      --rust: #b4552d;
+      --rust-soft: rgba(180, 85, 45, 0.11);
+      --gold: #a07d2c;
+      --gold-empty: #dfd6c7;
+      --ok: #2f6f4e;
+      --warn: #c47a1e;
+      --demo: #6b4e9b;
+      --shadow-card: 0 1px 2px rgba(33, 26, 19, 0.04);
+      --shadow-sheet: 0 -8px 30px rgba(33, 26, 19, 0.16);
+      --radius: 14px;
+      --nav-h: 62px;
+      --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    html.dark {
+      --bg: #171310;
+      --bg-bar: rgba(23, 19, 16, 0.94);
+      --surface: #221c17;
+      --surface2: #2a231d;
+      --text: #f3ece1;
+      --dim: #a99e8f;
+      --border: #3a322a;
+      --divider: #312a23;
+      --accent: #7fb69a;
+      --accent-fg: #102018;
+      --accent-soft: rgba(127, 182, 154, 0.14);
+      --accent-ring: rgba(127, 182, 154, 0.34);
+      --rust: #d98a68;
+      --rust-soft: rgba(217, 138, 104, 0.14);
+      --gold: #c9a86a;
+      --gold-empty: #463d34;
+      --ok: #7fb69a;
+      --warn: #e2a44c;
+      --demo: #b39ddb;
+      --shadow-card: none;
+      --shadow-sheet: 0 -10px 34px rgba(0, 0, 0, 0.55);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; min-height: 100%;
+      background: var(--bg); color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px; line-height: 1.42;
+      overscroll-behavior-y: contain;
+    }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; padding: 0; }
+    input, select, textarea {
+      background: var(--surface); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 9px 12px; outline: none; width: 100%;
+      font-size: 14px;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+    textarea { resize: vertical; min-height: 82px; line-height: 1.45; }
+    .serif { font-family: var(--font-serif); }
+    .num { font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+
+    /* Shell */
+    .app {
+      max-width: 720px; margin: 0 auto; min-height: 100vh;
+      display: flex; flex-direction: column;
+    }
+
+    /* Sticky Top Bar */
+    header.topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--bg-bar);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 8px; min-width: 0;
+    }
+    .status-dot {
+      width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0;
+      background: var(--ok); transition: background 0.2s;
+    }
+    .status-dot.offline { background: var(--warn); }
+    .status-dot.demo { background: var(--demo); }
+    .status-dot.syncing { animation: pulse 1s infinite ease-in-out; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+    .brand-title {
+      font-family: var(--font-serif); font-size: 20px; font-weight: 600;
+      letter-spacing: -0.01em; line-height: 1.1; white-space: nowrap;
+    }
+    .brand-count {
+      font-size: 11px; font-weight: 600; color: var(--dim);
+      background: var(--surface2); border: 1px solid var(--border);
+      padding: 2px 7px; border-radius: 999px; white-space: nowrap;
+    }
+    .top-actions {
+      display: flex; align-items: center; gap: 6px; flex-shrink: 0;
+    }
+    .icon-pill {
+      height: 32px; padding: 0 10px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      font-size: 12px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 5px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .icon-pill:active { transform: scale(0.97); }
+    .icon-pill.icon-only { width: 32px; padding: 0; justify-content: center; }
+    .icon-pill.warn { background: var(--rust-soft); border-color: var(--rust); color: var(--rust); }
+    .icon-pill.accent {
+      background: var(--accent); border-color: var(--accent); color: var(--accent-fg);
+      padding: 0 12px;
+    }
+
+    /* Main Content */
+    main {
+      flex: 1;
+      padding: 12px 14px calc(var(--nav-h) + 28px + env(safe-area-inset-bottom));
+    }
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    /* Setup Banner */
+    .setup-banner {
+      background: var(--surface); border: 1px solid var(--accent-ring);
+      border-radius: var(--radius); padding: 12px 14px; margin-bottom: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      box-shadow: var(--shadow-card);
+    }
+    .setup-banner p { margin: 0; font-size: 13px; color: var(--dim); }
+    .setup-banner strong { color: var(--text); }
+
+    /* Sub-tabs (Reading vs All) */
+    .seg-bar {
+      display: inline-flex; gap: 4px; padding: 3px;
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 999px; margin-bottom: 12px;
+    }
+    .seg-btn {
+      padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      color: var(--dim); transition: background 0.15s, color 0.15s;
+    }
+    .seg-btn.active {
+      background: var(--accent); color: var(--accent-fg);
+    }
+
+    /* Section Headings */
+    .sec-head {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+      margin: 4px 2px 8px;
+    }
+    .sec-title {
+      font-family: var(--font-serif); font-size: 20px; font-weight: 600;
+      margin: 0; letter-spacing: -0.01em;
+    }
+    .sec-sub { font-size: 12px; color: var(--dim); }
+
+    /* Cards & Divided Lists */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); box-shadow: var(--shadow-card);
+      margin-bottom: 12px; overflow: hidden;
+    }
+    .card-pad { padding: 14px; }
+    .card.upnext-card {
+      border: 2px solid var(--accent-ring);
+      padding: 14px;
+    }
+
+    /* Compact Book Row (strictly Title + Author + Stars [+ Want Up Next pill]) */
+    .book-row {
+      display: flex; align-items: center; gap: 8px;
+      padding: 9px 12px; min-height: 40px;
+      border-top: 1px solid var(--divider);
+      transition: background 0.12s;
+    }
+    .book-row:first-child { border-top: none; }
+    .book-row:active { background: var(--surface2); }
+    .book-btn {
+      flex: 1; min-width: 0;
+      display: flex; align-items: baseline; gap: 8px;
+      text-align: left;
+    }
+    .book-title {
+      flex: 1; min-width: 0;
+      font-family: var(--font-serif); font-size: 15.5px; font-weight: 600; line-height: 1.28;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .book-author {
+      flex-shrink: 1; max-width: 36%;
+      font-size: 12px; color: var(--dim);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .stars {
+      font-size: 11px; letter-spacing: 0.5px; white-space: nowrap; flex-shrink: 0;
+      line-height: 1;
+    }
+    .stars .on { color: var(--gold); }
+    .stars .off { color: var(--gold-empty); }
+
+    .queue-pill {
+      flex-shrink: 0; font-size: 11px; font-weight: 600;
+      padding: 4px 8px; border-radius: 999px; white-space: nowrap;
+      background: var(--surface2); color: var(--accent);
+      border: 1px solid transparent;
+    }
+    .queue-pill.queued { background: var(--rust-soft); color: var(--rust); }
+    .queue-pill:disabled { opacity: 0.42; cursor: default; }
+
+    /* Up Next Queue Card */
+    .upnext-head {
+      display: flex; align-items: baseline; justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .upnext-empty {
+      border: 1px dashed var(--border); border-radius: 10px;
+      padding: 16px 12px; text-align: center; color: var(--dim); font-size: 13px;
+    }
+    .upnext-item {
+      display: flex; align-items: center; gap: 7px;
+      padding: 8px 4px; border-top: 1px solid var(--divider);
+      touch-action: pan-y;
+    }
+    .upnext-item:first-child { border-top: none; padding-top: 2px; }
+    .upnext-item.dragging { opacity: 0.45; background: var(--surface2); border-radius: 8px; }
+    .upnext-item.drag-over { border-top: 2px solid var(--accent); }
+    .upnext-num {
+      width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
+      background: var(--accent); color: var(--accent-fg);
+      font-size: 11px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .drag-handle {
+      color: var(--dim); font-size: 14px; cursor: grab; padding: 2px 3px;
+      user-select: none; flex-shrink: 0;
+    }
+    .upnext-meta {
+      flex: 1; min-width: 0; text-align: left;
+      display: flex; flex-direction: column;
+    }
+    .upnext-meta .t {
+      font-family: var(--font-serif); font-size: 15px; font-weight: 600;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .upnext-meta .a {
+      font-size: 11.5px; color: var(--dim);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .upnext-ctrls {
+      display: flex; align-items: center; gap: 4px; flex-shrink: 0;
+    }
+    .mini-btn {
+      height: 26px; min-width: 26px; padding: 0 7px; border-radius: 7px;
+      font-size: 11px; font-weight: 600;
+      background: var(--surface2); color: var(--text);
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .mini-btn.start { background: var(--accent); color: var(--accent-fg); }
+    .mini-btn.rm { color: var(--rust); background: var(--rust-soft); }
+    .mini-btn:disabled { opacity: 0.35; cursor: default; }
+
+    /* Search, Sort & Collapsible Filters */
+    .controls-bar {
+      display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 10px;
+    }
+    .search-wrap { position: relative; flex: 1 1 210px; min-width: 0; }
+    .search-wrap input {
+      padding-left: 32px; padding-right: 30px; height: 38px;
+      background: var(--surface); border-radius: 10px;
+    }
+    input[type="search"]::-webkit-search-cancel-button,
+    input[type="search"]::-webkit-search-decoration {
+      -webkit-appearance: none; appearance: none;
+    }
+    .search-ico {
+      position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+      color: var(--dim); pointer-events: none; width: 15px; height: 15px;
+    }
+    .search-clr {
+      position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+      width: 22px; height: 22px; border-radius: 50%;
+      color: var(--dim); font-size: 13px; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .sort-sel {
+      flex: 1 1 120px; max-width: 170px; height: 38px; padding: 0 8px;
+      font-size: 12.5px; background: var(--surface); border-radius: 10px;
+    }
+    .filter-toggle {
+      height: 38px; padding: 0 12px; border-radius: 10px; flex-shrink: 0;
+      background: var(--surface); border: 1px solid var(--border);
+      font-size: 12.5px; font-weight: 600; color: var(--text);
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .filter-toggle.has-active {
+      background: var(--accent-soft); border-color: var(--accent); color: var(--accent);
+    }
+    .filter-drawer {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 10px 12px; margin-bottom: 10px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .chip-row {
+      display: flex; align-items: center; gap: 6px;
+      overflow-x: auto; scrollbar-width: none; padding-bottom: 1px;
+    }
+    .chip-row::-webkit-scrollbar { display: none; }
+    .chip-lbl {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--dim); flex-shrink: 0; margin-right: 2px;
+    }
+    .chip-sep { color: var(--border); flex-shrink: 0; margin: 0 2px; }
+    .chip {
+      flex-shrink: 0; padding: 4px 10px; border-radius: 999px;
+      font-size: 12px; font-weight: 500;
+      background: var(--bg); border: 1px solid var(--border); color: var(--text);
+      white-space: nowrap;
+    }
+    .chip.active {
+      background: var(--accent); border-color: var(--accent); color: var(--accent-fg); font-weight: 600;
+    }
+    .filter-summary {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 12px; color: var(--dim); margin: -2px 2px 10px;
+    }
+    .link-btn {
+      color: var(--accent); text-decoration: underline; font-size: 12.5px; font-weight: 600;
+    }
+    .link-btn.rust { color: var(--rust); }
+
+    /* Read Tab Year Accordions */
+    .acc-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); margin-bottom: 10px; overflow: hidden;
+      box-shadow: var(--shadow-card);
+    }
+    .acc-hdr {
+      width: 100%; padding: 12px 14px;
+      display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+      text-align: left;
+    }
+    .acc-left { display: flex; align-items: baseline; gap: 10px; min-width: 0; flex-wrap: wrap; }
+    .acc-yr { font-family: var(--font-serif); font-size: 20px; font-weight: 600; }
+    .acc-meta { font-size: 12px; color: var(--dim); }
+    .acc-chev { font-size: 12px; font-weight: 600; color: var(--accent); flex-shrink: 0; }
+    .acc-body { border-top: 1px solid var(--divider); }
+
+    .list-footer {
+      text-align: center; font-size: 12px; color: var(--dim); padding: 6px 0 4px;
+    }
+    .empty-box {
+      border: 1px dashed var(--border); border-radius: var(--radius);
+      padding: 28px 16px; text-align: center; color: var(--dim);
+      background: var(--surface); margin-bottom: 12px;
+    }
+    .empty-box p { margin: 0 0 10px; }
+
+    /* Stats Screen */
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px;
+    }
+    @media (min-width: 560px) {
+      .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .kpi-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 12px 14px;
+      box-shadow: var(--shadow-card);
+    }
+    .kpi-val {
+      font-family: var(--font-serif); font-size: 28px; font-weight: 600; line-height: 1.1;
+    }
+    .kpi-lbl { font-size: 12.5px; color: var(--dim); margin-top: 4px; }
+    .bar-row {
+      width: 100%; display: flex; align-items: center; gap: 10px;
+      padding: 7px 0; text-align: left;
+    }
+    .bar-row:active { opacity: 0.75; }
+    .bar-yr {
+      width: 42px; flex-shrink: 0; font-size: 13px; font-weight: 600;
+      color: var(--accent); text-decoration: underline;
+    }
+    .bar-track {
+      flex: 1; height: 10px; border-radius: 999px; background: var(--surface2); overflow: hidden;
+    }
+    .bar-fill { height: 100%; border-radius: 999px; background: var(--accent); min-width: 4%; }
+    .bar-meta { font-size: 12px; color: var(--dim); white-space: nowrap; flex-shrink: 0; }
+    .lang-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .lang-pill {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 999px; padding: 5px 12px; font-size: 12.5px; font-weight: 600;
+    }
+    .authors-line { font-size: 13.5px; color: var(--text); line-height: 1.65; }
+
+    /* More / Settings Screen */
+    .form-lbl {
+      display: block; font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.05em; color: var(--dim); margin: 10px 0 4px;
+    }
+    .form-lbl:first-child { margin-top: 0; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .btn {
+      height: 40px; padding: 0 14px; border-radius: 10px;
+      font-size: 13.5px; font-weight: 600;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      background: var(--surface2); color: var(--text); border: 1px solid var(--border);
+    }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+    .btn.danger { background: var(--rust-soft); border-color: var(--rust); color: var(--rust); }
+    .btn.full { width: 100%; }
+    .btn:disabled { opacity: 0.5; cursor: default; }
+    .input-eye { position: relative; }
+    .input-eye input { padding-right: 48px; }
+    .eye-btn {
+      position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+      font-size: 11.5px; font-weight: 600; color: var(--accent); padding: 4px 6px;
+    }
+    .status-note { font-size: 12px; color: var(--dim); margin-top: 8px; line-height: 1.45; }
+
+    /* Bottom Navigation Bar (Ledger style) */
+    nav.bottom-nav {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;
+      background: var(--bg-bar);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .nav-inner {
+      max-width: 720px; margin: 0 auto; height: var(--nav-h);
+      display: grid; grid-template-columns: repeat(5, 1fr);
+    }
+    .nav-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      color: var(--dim); font-size: 10.5px; font-weight: 600; position: relative;
+    }
+    .nav-btn.active { color: var(--accent); }
+    .nav-btn.active::before {
+      content: ""; position: absolute; top: 0; left: 22%; right: 22%; height: 2.5px;
+      background: var(--accent); border-radius: 0 0 3px 3px;
+    }
+    .nav-ico { width: 20px; height: 20px; position: relative; display: flex; align-items: center; justify-content: center; }
+    .nav-ico svg { width: 20px; height: 20px; }
+    .nav-badge {
+      position: absolute; top: -5px; right: -12px;
+      font-size: 9.5px; font-weight: 700; min-width: 16px; height: 15px; padding: 0 4px;
+      border-radius: 999px; background: var(--surface2); color: var(--dim);
+      border: 1px solid var(--border);
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .nav-btn.active .nav-badge {
+      background: var(--accent); color: var(--accent-fg); border-color: var(--accent);
+    }
+
+    /* Bottom Sheets & Modals */
+    .overlay {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(16, 12, 9, 0.56);
+      display: flex; align-items: flex-end; justify-content: center;
+      opacity: 0; pointer-events: none; transition: opacity 0.18s;
+    }
+    .overlay.open { opacity: 1; pointer-events: auto; }
+    @media (min-width: 640px) {
+      .overlay { align-items: center; padding: 18px; }
+    }
+    .sheet {
+      width: 100%; max-width: 580px; max-height: 92vh;
+      background: var(--bg); color: var(--text);
+      border-radius: 24px 24px 0 0; box-shadow: var(--shadow-sheet);
+      display: flex; flex-direction: column; overflow: hidden;
+      transform: translateY(18px); transition: transform 0.2s;
+    }
+    .overlay.open .sheet { transform: translateY(0); }
+    @media (min-width: 640px) {
+      .sheet { border-radius: 22px; max-height: 88vh; }
+    }
+    .sheet-hdr {
+      display: flex; align-items: center; gap: 10px;
+      padding: 14px 16px; border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .spine-bar { width: 8px; height: 38px; border-radius: 4px; flex-shrink: 0; }
+    .sheet-hdr-text { flex: 1; min-width: 0; }
+    .sheet-title {
+      font-family: var(--font-serif); font-size: 20px; font-weight: 600;
+      margin: 0; line-height: 1.15;
+    }
+    .sheet-sub {
+      font-size: 12.5px; color: var(--dim); margin-top: 2px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .close-pill {
+      padding: 5px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+      background: var(--surface2); border: 1px solid var(--border); color: var(--text);
+      flex-shrink: 0;
+    }
+    .sheet-body {
+      padding: 14px 16px calc(24px + env(safe-area-inset-bottom));
+      overflow-y: auto; flex: 1;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .shelf-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0 12px; }
+    .shelf-pill {
+      padding: 9px 6px; border-radius: 10px; font-size: 13px; font-weight: 600;
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      text-align: center;
+    }
+    .shelf-pill.active { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+
+    /* Interactive 5-Star Picker */
+    .star-picker {
+      display: flex; align-items: center; gap: 6px; margin: 6px 0 12px;
+    }
+    .star-btn {
+      font-size: 26px; line-height: 1; padding: 2px 3px; color: var(--gold-empty);
+      transition: transform 0.1s;
+    }
+    .star-btn.on { color: var(--gold); }
+    .star-btn:active { transform: scale(1.18); }
+    .star-lbl { font-size: 12px; color: var(--dim); margin-left: 6px; }
+
+    /* Lookup Box in Add Sheet */
+    .lookup-box {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px; margin-bottom: 12px;
+    }
+    .lookup-row { display: flex; gap: 7px; }
+    .lookup-results { margin-top: 8px; display: flex; flex-direction: column; gap: 5px; }
+    .lookup-item {
+      width: 100%; text-align: left; padding: 8px 10px; border-radius: 9px;
+      background: var(--bg); border: 1px solid var(--border);
+    }
+    .lookup-item:active { background: var(--surface2); }
+    .lookup-item .lt { font-family: var(--font-serif); font-size: 14.5px; font-weight: 600; }
+    .lookup-item .lm { font-size: 11.5px; color: var(--dim); margin-top: 1px; }
+
+    .section-divider {
+      font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--dim); margin: 16px 0 8px; padding-bottom: 4px;
+      border-bottom: 1px solid var(--border);
+    }
+    .topic-presets { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+    .preset-chip {
+      padding: 3px 9px; border-radius: 999px; font-size: 11.5px;
+      background: var(--surface2); color: var(--text); border: 1px solid var(--border);
+    }
+    .preset-chip.added { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .progress-wrap { margin-top: 6px; }
+    .progress-bar { height: 7px; border-radius: 999px; background: var(--surface2); overflow: hidden; margin-top: 4px; }
+    .progress-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.2s; }
+    .queue-box {
+      background: var(--surface); border: 1px solid var(--accent-ring);
+      border-radius: 11px; padding: 10px 12px; margin-bottom: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .err-msg { color: var(--rust); font-size: 12.5px; font-weight: 600; margin: 6px 0; }
+    .del-zone { margin-top: 16px; text-align: center; padding-top: 12px; border-top: 1px solid var(--border); }
+
+    /* Full-Screen Year Review Overlay */
+    .yr-overlay {
+      position: fixed; inset: 0; z-index: 70;
+      background: var(--bg); overflow-y: auto;
+      padding: calc(12px + env(safe-area-inset-top)) 14px calc(36px + env(safe-area-inset-bottom));
+      display: none;
+    }
+    .yr-overlay.open { display: block; }
+    .yr-inner { max-width: 640px; margin: 0 auto; }
+    .yr-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 12px;
+    }
+    .yr-pills {
+      display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px;
+      margin-bottom: 14px;
+    }
+    .yr-pills::-webkit-scrollbar { display: none; }
+    .yr-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 18px 16px;
+      box-shadow: 0 2px 10px rgba(33, 26, 19, 0.06);
+    }
+    .yr-eyebrow {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.18em;
+      text-transform: uppercase; color: var(--dim);
+    }
+    .yr-num {
+      font-family: var(--font-serif); font-size: 32px; font-weight: 600;
+      margin: 2px 0 4px; line-height: 1.1;
+    }
+    .yr-totals { font-size: 13px; color: var(--dim); margin-bottom: 14px; }
+    .yr-list { border-top: 1px solid var(--divider); }
+    .yr-list .book-row { padding: 7px 2px; min-height: 34px; }
+    .yr-footer {
+      text-align: center; font-size: 12px; color: var(--dim);
+      margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--divider);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed; left: 50%; bottom: calc(var(--nav-h) + 16px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(10px);
+      background: var(--text); color: var(--bg);
+      padding: 9px 16px; border-radius: 999px; font-size: 13px; font-weight: 600;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s;
+      z-index: 90; max-width: 90vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Sticky Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="status-dot" id="statusDot" title="Sync status"></span>
+        <span class="brand-title">Reading</span>
+        <span class="brand-count num" id="topCount">0</span>
+      </div>
+      <div class="top-actions">
+        <button class="icon-pill warn hidden" id="queuePill" title="Pending offline changes">↻ <span id="queueCount">0</span></button>
+        <button class="icon-pill" id="btnYearReview" title="Year Review">Year</button>
+        <button class="icon-pill icon-only" id="btnTheme" title="Toggle Light/Dark" aria-label="Toggle theme">☾</button>
+        <button class="icon-pill accent" id="btnQuickAdd">+ Add</button>
+      </div>
+    </header>
+
+    <main>
+      <div class="setup-banner hidden" id="setupBanner">
+        <p><strong>Not connected yet.</strong> Connect your private Google Sheet in <strong>More</strong> to sync your library.</p>
+        <button class="icon-pill accent" id="btnGoSetup">Setup</button>
+      </div>
+
+      <!-- SCREEN 1: READING (+ ALL TOGGLE) -->
+      <section class="screen active" id="scr-reading">
+        <div class="seg-bar" role="tablist">
+          <button class="seg-btn active" id="subReadingBtn" data-sub="reading">Currently reading · <span id="subReadingCnt">0</span></button>
+          <button class="seg-btn" id="subAllBtn" data-sub="all">All books · <span id="subAllCnt">0</span></button>
+        </div>
+        <div id="readingMount"></div>
+      </section>
+
+      <!-- SCREEN 2: WANT TO READ -->
+      <section class="screen" id="scr-want">
+        <div id="wantMount"></div>
+      </section>
+
+      <!-- SCREEN 3: READ -->
+      <section class="screen" id="scr-read">
+        <div id="readMount"></div>
+      </section>
+
+      <!-- SCREEN 4: STATS -->
+      <section class="screen" id="scr-stats">
+        <div id="statsMount"></div>
+      </section>
+
+      <!-- SCREEN 5: MORE / SETTINGS -->
+      <section class="screen" id="scr-more">
+        <div class="sec-head"><h2 class="sec-title">Connection &amp; Sync</h2></div>
+        <div class="card card-pad">
+          <label class="form-lbl" for="cfgUrl">Apps Script Web App URL</label>
+          <input id="cfgUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" />
+
+          <label class="form-lbl" for="cfgKey">API_KEY (saved only on this device)</label>
+          <div class="input-eye">
+            <input id="cfgKey" type="password" placeholder="Your secret API_KEY" autocomplete="off" />
+            <button type="button" class="eye-btn" id="btnToggleKey">Show</button>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn primary" id="btnSaveSync">Save &amp; Sync</button>
+            <button class="btn" id="btnTestConn">Test</button>
+            <button class="btn" id="btnSyncNow">Sync Now</button>
+          </div>
+          <div class="status-note" id="syncStatusLbl">Not synced yet.</div>
+          <div class="btn-row hidden" id="queueActionsRow">
+            <button class="btn" id="btnRetryQueue">Retry Pending Changes</button>
+            <button class="btn danger" id="btnDropQueue">Clear Pending Queue</button>
+          </div>
+        </div>
+
+        <div class="sec-head"><h2 class="sec-title">Backup &amp; Import</h2></div>
+        <div class="card card-pad">
+          <div class="btn-row" style="margin-top:0">
+            <button class="btn" id="btnExportJson">Export JSON</button>
+            <button class="btn" id="btnExportHtml">Export HTML</button>
+            <button class="btn" id="btnImportJson">Import JSON</button>
+            <input type="file" id="importFileInput" accept=".json,application/json" class="hidden" />
+          </div>
+          <div class="status-note" id="backupNote">Exports your full library from local cache. Importing adds new book IDs to your library and syncs to Google Sheets if connected.</div>
+        </div>
+
+        <div class="sec-head"><h2 class="sec-title">Appearance &amp; Local Data</h2></div>
+        <div class="card card-pad">
+          <label class="form-lbl">Theme</label>
+          <div class="shelf-pills" style="margin-bottom:10px">
+            <button class="shelf-pill" data-theme-opt="system">System</button>
+            <button class="shelf-pill" data-theme-opt="light">Warm Paper</button>
+            <button class="shelf-pill" data-theme-opt="dark">Espresso</button>
+          </div>
+          <div class="btn-row">
+            <button class="btn" id="btnLoadDemo">Load Sample Library</button>
+            <button class="btn danger" id="btnClearLocal">Clear Local Cache</button>
+          </div>
+          <div class="status-note" id="appVersionNote">Antigravity Reading v1 · Zero-data GitHub Pages PWA shell.</div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <div class="nav-inner">
+        <button class="nav-btn active" data-tab="reading">
+          <span class="nav-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            <span class="nav-badge num" id="navReadingBadge">0</span>
+          </span>
+          <span>Reading</span>
+        </button>
+        <button class="nav-btn" data-tab="want">
+          <span class="nav-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+            <span class="nav-badge num" id="navWantBadge">0</span>
+          </span>
+          <span>Want</span>
+        </button>
+        <button class="nav-btn" data-tab="read">
+          <span class="nav-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <span class="nav-badge num" id="navReadBadge">0</span>
+          </span>
+          <span>Read</span>
+        </button>
+        <button class="nav-btn" data-tab="stats">
+          <span class="nav-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          </span>
+          <span>Stats</span>
+        </button>
+        <button class="nav-btn" data-tab="more">
+          <span class="nav-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </span>
+          <span>More</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ADD BOOK BOTTOM SHEET -->
+  <div class="overlay" id="addOverlay" role="dialog" aria-modal="true" aria-label="Add a book">
+    <div class="sheet">
+      <div class="sheet-hdr">
+        <div class="sheet-hdr-text">
+          <h3 class="sheet-title">Add a book</h3>
+        </div>
+        <button class="close-pill" id="btnCloseAdd">Close</button>
+      </div>
+      <div class="sheet-body">
+        <!-- Auto-fill Book Lookup -->
+        <div class="lookup-box">
+          <label class="form-lbl" for="lookupInput">Lookup by title, author, or ISBN</label>
+          <div class="lookup-row">
+            <input id="lookupInput" type="search" placeholder="Search to auto-fill details…" />
+            <button type="button" class="btn primary" id="btnLookup" style="height:38px;flex-shrink:0">Lookup</button>
+          </div>
+          <div id="lookupResults" class="lookup-results hidden"></div>
+        </div>
+
+        <form id="addForm" novalidate>
+          <label class="form-lbl" for="addTitle">Title *</label>
+          <input id="addTitle" required placeholder="Book title" />
+
+          <label class="form-lbl" for="addAuthor">Author *</label>
+          <input id="addAuthor" required placeholder="Primary author" />
+
+          <label class="form-lbl">Shelf</label>
+          <div class="shelf-pills" id="addShelfPills">
+            <button type="button" class="shelf-pill active" data-shelf="want">Want</button>
+            <button type="button" class="shelf-pill" data-shelf="reading">Reading</button>
+            <button type="button" class="shelf-pill" data-shelf="read">Read</button>
+          </div>
+
+          <div id="addRatingWrap" class="hidden">
+            <label class="form-lbl">Rating</label>
+            <div class="star-picker" id="addStarPicker"></div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label class="form-lbl" for="addPages">Pages</label>
+              <input id="addPages" inputmode="numeric" placeholder="e.g. 320" />
+            </div>
+            <div>
+              <label class="form-lbl" for="addYear">Year published</label>
+              <input id="addYear" inputmode="numeric" placeholder="e.g. 2024" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label class="form-lbl" for="addLang">Language</label>
+              <select id="addLang">
+                <option value="">Auto (from title)</option>
+                <option value="en">English</option>
+                <option value="zh">中文 Chinese</option>
+                <option value="ja">日本語 Japanese</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-lbl" for="addTopics">Topics</label>
+              <input id="addTopics" placeholder="psychology, finance" />
+            </div>
+          </div>
+
+          <div style="margin:12px 0 6px">
+            <button type="button" class="link-btn" id="btnToggleAddMore">More details — publisher, binding, ISBN, notes</button>
+          </div>
+
+          <div id="addMoreWrap" class="hidden">
+            <label class="form-lbl" for="addAddAuthors">Additional authors</label>
+            <input id="addAddAuthors" placeholder="Co-authors or translators" />
+            <div class="grid-2">
+              <div>
+                <label class="form-lbl" for="addOrigYear">Original year</label>
+                <input id="addOrigYear" inputmode="numeric" />
+              </div>
+              <div>
+                <label class="form-lbl" for="addBinding">Binding / format</label>
+                <input id="addBinding" placeholder="Paperback, Ebook, Audiobook" />
+              </div>
+            </div>
+            <label class="form-lbl" for="addPublisher">Publisher</label>
+            <input id="addPublisher" />
+            <div class="grid-2">
+              <div>
+                <label class="form-lbl" for="addIsbn13">ISBN-13</label>
+                <input id="addIsbn13" inputmode="numeric" />
+              </div>
+              <div>
+                <label class="form-lbl" for="addIsbn">ISBN</label>
+                <input id="addIsbn" />
+              </div>
+            </div>
+            <label class="form-lbl" for="addNotes">Notes</label>
+            <textarea id="addNotes" placeholder="NLB Libby, source, or why you added it"></textarea>
+          </div>
+
+          <div class="err-msg hidden" id="addErr"></div>
+          <button type="submit" class="btn primary full" id="btnSubmitAdd" style="margin-top:12px">Add to library</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOOK DETAIL / EDIT BOTTOM SHEET -->
+  <div class="overlay" id="editOverlay" role="dialog" aria-modal="true" aria-label="Edit book details">
+    <div class="sheet">
+      <div class="sheet-hdr">
+        <div class="spine-bar" id="editSpine"></div>
+        <div class="sheet-hdr-text">
+          <h3 class="sheet-title">Edit details</h3>
+          <div class="sheet-sub" id="editHdrTitle"></div>
+        </div>
+        <button class="close-pill" id="btnCloseEdit">Close</button>
+      </div>
+      <div class="sheet-body" id="editBody"></div>
+    </div>
+  </div>
+
+  <!-- FULL-SCREEN YEAR REVIEW OVERLAY -->
+  <div class="yr-overlay" id="yrOverlay" role="dialog" aria-modal="true" aria-label="Year Review">
+    <div class="yr-inner">
+      <div class="yr-top">
+        <span class="sec-sub">Year Review</span>
+        <button class="close-pill" id="btnCloseYr">Close</button>
+      </div>
+      <div class="yr-pills" id="yrPills"></div>
+      <div class="yr-card" id="yrCard"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    const LS = {
+      CFG: 'ag_reading_cfg_v1',
+      BOOKS: 'ag_reading_books_v1',
+      QUEUE: 'ag_reading_queue_v1',
+      THEME: 'ag_reading_theme_v1'
+    };
+
+    const SPINE_COLORS = [
+      '#2f4a3c', '#7a3b2e', '#334155', '#5b4a2f', '#4a2f4a',
+      '#2f4a5a', '#6b3a1f', '#3f4a2f', '#5a2f3a', '#2f3a5a'
+    ];
+
+    const TOPIC_PRESETS = [
+      'Personal growth', 'Business & finance', 'Biography', 'Psychology',
+      'Health', 'History', 'Philosophy', 'Fiction', 'Science', 'Memoir'
+    ];
+
+    const SAMPLE_BOOKS = [
+      { id: 'demo_1', title: 'The Paradox of Choice', author: 'Barry Schwartz', shelf: 'reading', my_rating: 0, pages: 304, current_page: 96, year_published: 2004, date_added: '2026-12-10', date_read: '', read_count: 0, language: 'en', topics: 'psychology, decision-making', notes: 'Maximizer vs satisficer.' },
+      { id: 'demo_2', title: '人は話し方が9割', author: '永松茂久', shelf: 'reading', my_rating: 0, pages: 240, current_page: 45, year_published: 2019, date_added: '2026-11-09', date_read: '', read_count: 0, language: 'ja', topics: 'personal growth', notes: '' },
+      { id: 'demo_3', title: '钱图：金钱流转的底层逻辑', author: '小Lin', shelf: 'reading', my_rating: 0, pages: 280, current_page: null, year_published: 2026, date_added: '2026-11-09', date_read: '', read_count: 0, language: 'zh', topics: 'business & finance', notes: '' },
+      { id: 'demo_4', title: 'Situated: Find the People and Places That Bring Out Your Best', author: 'Angela Duckworth', shelf: 'want', my_rating: 0, pages: 352, year_published: 2026, date_added: '2026-11-09', date_read: '', read_count: 0, language: 'en', topics: 'personal growth, psychology', queue_position: 1, notes: 'Sequel to Grit.' },
+      { id: 'demo_5', title: 'Thinking in Bets', author: 'Annie Duke', shelf: 'want', my_rating: 0, pages: 288, year_published: 2018, date_added: '2026-10-12', date_read: '', read_count: 0, language: 'en', topics: 'decision-making', queue_position: 2, notes: 'NLB audiobook available.' },
+      { id: 'demo_6', title: 'Atomic Habits', author: 'James Clear', shelf: 'read', my_rating: 5, pages: 319, year_published: 2018, date_added: '2025-01-03', date_read: '2026-03-14', read_count: 1, language: 'en', topics: 'personal growth', notes: '' },
+      { id: 'demo_7', title: 'Being Mortal', author: 'Atul Gawande', shelf: 'read', my_rating: 5, pages: 282, year_published: 2014, date_added: '2024-06-11', date_read: '2025-08-22', read_count: 1, language: 'en', topics: 'health, memoir', notes: '' },
+      { id: 'demo_8', title: 'Antifragile', author: 'Nassim Nicholas Taleb', shelf: 'read', my_rating: 5, pages: 426, year_published: 2012, date_added: '2023-04-01', date_read: '2024-05-19', read_count: 1, language: 'en', topics: 'philosophy, finance', notes: '' }
+    ];
+
+    const $ = (id) => document.getElementById(id);
+
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch { return fallback; }
+    }
+    function saveJson(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+    }
+
+    function esc(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function todayISO() {
+      const d = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    }
+
+    function detectLang(title) {
+      const s = String(title || '');
+      if (/[\u3040-\u30ff]/.test(s)) return 'ja';
+      if (/[\u4e00-\u9fff]/.test(s)) return 'zh';
+      return 'en';
+    }
+
+    function effectiveLang(b) {
+      return b.language || detectLang(b.title);
+    }
+
+    function spineColorFor(title) {
+      let h = 0;
+      const s = String(title || '');
+      for (let i = 0; i < s.length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0;
+      return SPINE_COLORS[Math.abs(h) % SPINE_COLORS.length];
+    }
+
+    function normalizeBook(b) {
+      const intOrNull = (v) => {
+        if (v === null || v === undefined || v === '') return null;
+        const n = Number(v);
+        return Number.isFinite(n) ? Math.round(n) : null;
+      };
+      const shelf = ['read', 'reading', 'want'].includes(b.shelf) ? b.shelf : 'want';
+      return {
+        id: String(b.id || ('bk_' + Date.now() + '_' + Math.floor(Math.random() * 1000))),
+        title: String(b.title || '').trim(),
+        author: String(b.author || '').trim(),
+        additional_authors: String(b.additional_authors || '').trim(),
+        shelf,
+        my_rating: Math.max(0, Math.min(5, intOrNull(b.my_rating) || 0)),
+        pages: intOrNull(b.pages),
+        current_page: intOrNull(b.current_page),
+        year_published: intOrNull(b.year_published),
+        original_year: intOrNull(b.original_year),
+        date_added: String(b.date_added || '').slice(0, 10),
+        date_read: String(b.date_read || '').slice(0, 10),
+        read_count: Math.max(0, intOrNull(b.read_count) || 0),
+        language: String(b.language || '').trim(),
+        topics: String(b.topics || '').trim(),
+        queue_position: intOrNull(b.queue_position),
+        publisher: String(b.publisher || '').trim(),
+        binding: String(b.binding || '').trim(),
+        isbn: String(b.isbn || '').trim(),
+        isbn13: String(b.isbn13 || '').trim(),
+        goodreads_id: String(b.goodreads_id || '').trim(),
+        notes: b.notes == null ? '' : String(b.notes),
+        updated_at: String(b.updated_at || '')
+      };
+    }
+
+    function applyLocalShelfRules(book, prevShelf) {
+      const b = { ...book };
+      if (b.shelf === 'read') {
+        if (!b.date_read) b.date_read = todayISO();
+        if (!b.read_count || b.read_count < 1) b.read_count = 1;
+        b.current_page = null;
+        b.queue_position = null;
+      } else if (b.shelf === 'reading') {
+        b.queue_position = null;
+      } else if (b.shelf === 'want') {
+        b.current_page = null;
+      }
+      if (!b.date_added) b.date_added = todayISO();
+      b.updated_at = new Date().toISOString();
+      return b;
+    }
+
+    function compactLocalQueue() {
+      const queued = state.books
+        .filter((b) => b.shelf === 'want' && b.queue_position && b.queue_position > 0)
+        .sort((a, b) => a.queue_position - b.queue_position);
+      const posMap = new Map();
+      queued.slice(0, 5).forEach((b, i) => posMap.set(b.id, i + 1));
+      state.books.forEach((b) => {
+        b.queue_position = b.shelf === 'want' && posMap.has(b.id) ? posMap.get(b.id) : null;
+      });
+    }
+
+    // App State
+    const state = {
+      cfg: loadJson(LS.CFG, { url: '', key: '', demo: false, lastSync: '' }),
+      books: loadJson(LS.BOOKS, []).map(normalizeBook),
+      queue: loadJson(LS.QUEUE, []),
+      theme: localStorage.getItem(LS.THEME) || 'system',
+      tab: 'reading',
+      readingSub: 'reading', // 'reading' | 'all'
+      syncing: false,
+      filtersOpen: false,
+      filters: {
+        q: '',
+        sort: 'dateAddedDesc',
+        lang: '',
+        rating: '',
+        length: '',
+        yearRead: '',
+        topic: ''
+      },
+      openReadGroups: new Set(),
+      editingId: null,
+      addShelf: 'want',
+      addRating: 0,
+      yrYear: null,
+      dragId: null
+    };
+
+    function persistBooks() { saveJson(LS.BOOKS, state.books); }
+    function persistQueue() { saveJson(LS.QUEUE, state.queue); }
+    function persistCfg() { saveJson(LS.CFG, state.cfg); }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    // Theme Handling
+    const darkMQ = window.matchMedia('(prefers-color-scheme: dark)');
+    function applyTheme() {
+      const isDark = state.theme === 'dark' || (state.theme === 'system' && darkMQ.matches);
+      document.documentElement.classList.toggle('dark', isDark);
+      $('metaThemeColor').setAttribute('content', isDark ? '#171310' : '#faf6ef');
+      $('btnTheme').textContent = isDark ? '☀' : '☾';
+      document.querySelectorAll('[data-theme-opt]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.themeOpt === state.theme);
+      });
+    }
+    darkMQ.addEventListener('change', () => { if (state.theme === 'system') applyTheme(); });
+
+    // API & Sync Engine (matches Antigravity Ledger)
+    function isConnected() {
+      return !state.cfg.demo && Boolean(state.cfg.url && state.cfg.key);
+    }
+
+    async function apiGet(action) {
+      const sep = state.cfg.url.includes('?') ? '&' : '?';
+      const url = `${state.cfg.url}${sep}action=${encodeURIComponent(action)}&key=${encodeURIComponent(state.cfg.key)}`;
+      const res = await fetch(url, { method: 'GET', redirect: 'follow' });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || 'Sync failed');
+      return data;
+    }
+
+    async function apiPost(payload) {
+      // text/plain avoids CORS preflight OPTIONS on Google Apps Script
+      const res = await fetch(state.cfg.url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ ...payload, key: state.cfg.key }),
+        redirect: 'follow'
+      });
+      const data = await res.json();
+      if (!data.ok) {
+        const err = new Error(data.error || 'Write failed');
+        err.serverError = true;
+        throw err;
+      }
+      return data;
+    }
+
+    function enqueueMutation(payload) {
+      if (!isConnected()) return;
+      state.queue.push({ id: 'q_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), payload, at: new Date().toISOString() });
+      persistQueue();
+      updateChrome();
+      flushQueue(false);
+    }
+
+    async function flushQueue(manual = false) {
+      if (!isConnected() || !navigator.onLine || state.syncing || state.queue.length === 0) return;
+      state.syncing = true;
+      updateChrome();
+      let synced = 0;
+      let lastErr = '';
+      const remaining = [];
+      let networkDown = false;
+      try {
+        for (let i = 0; i < state.queue.length; i++) {
+          const item = state.queue[i];
+          if (networkDown) { remaining.push(item); continue; }
+          try {
+            const res = await apiPost(item.payload);
+            synced++;
+            if (res.book) {
+              const idx = state.books.findIndex((x) => x.id === res.book.id);
+              if (idx >= 0) state.books[idx] = normalizeBook(res.book);
+              persistBooks();
+            }
+          } catch (err) {
+            const msg = err?.message || 'Sync error';
+            if (err?.serverError && item.payload?.action === 'deleteBook' && /not found/i.test(msg)) {
+              synced++;
+              continue;
+            }
+            item._error = msg;
+            lastErr = msg;
+            remaining.push(item);
+            if (!err?.serverError) networkDown = true;
+          }
+        }
+        state.queue = remaining;
+        persistQueue();
+        if (synced > 0 && remaining.length === 0) {
+          state.cfg.lastSync = new Date().toISOString();
+          persistCfg();
+          if (manual) showToast(`Synced ${synced} pending change${synced > 1 ? 's' : ''}`);
+        } else if (manual && lastErr) {
+          showToast('Sync error: ' + lastErr);
+        }
+      } finally {
+        state.syncing = false;
+        updateChrome();
+        renderActiveScreen();
+      }
+    }
+
+    async function syncFromSheet(manual = false) {
+      if (!isConnected()) {
+        if (manual) showToast('Configure URL and API_KEY first');
+        return;
+      }
+      if (!navigator.onLine) {
+        if (manual) showToast('Offline — showing cached library');
+        return;
+      }
+      // Flush local offline edits first so they are never overwritten
+      if (state.queue.length > 0) {
+        await flushQueue(false);
+        if (state.queue.length > 0) {
+          if (manual) showToast('Pending changes could not sync yet');
+          return;
+        }
+      }
+      state.syncing = true;
+      updateChrome();
+      try {
+        const data = await apiGet('sync');
+        state.books = (data.books || []).map(normalizeBook);
+        compactLocalQueue();
+        persistBooks();
+        state.cfg.lastSync = new Date().toISOString();
+        persistCfg();
+        initDefaultOpenReadGroup();
+        if (manual) showToast(`Synced ${state.books.length} books`);
+      } catch (err) {
+        if (manual) showToast('Sync failed: ' + (err?.message || 'Check connection'));
+      } finally {
+        state.syncing = false;
+        updateChrome();
+        renderActiveScreen();
+      }
+    }
+
+    // Derived Stats & Filters
+    function getCounts() {
+      let read = 0, reading = 0, want = 0, pagesRead = 0, ratingSum = 0, ratedCount = 0;
+      const byYear = {};
+      const langCounts = { en: 0, zh: 0, ja: 0 };
+      const authorCounts = {};
+      const topicSet = new Set();
+      const curYear = String(new Date().getFullYear());
+      let finishedCurYear = 0;
+
+      state.books.forEach((b) => {
+        if (b.shelf === 'read') {
+          read++;
+          if (b.pages) pagesRead += b.pages;
+          if (b.my_rating > 0) { ratingSum += b.my_rating; ratedCount++; }
+          if (b.date_read && /^\d{4}/.test(b.date_read)) {
+            const yr = b.date_read.slice(0, 4);
+            if (!byYear[yr]) byYear[yr] = { year: yr, count: 0, pages: 0 };
+            byYear[yr].count++;
+            if (b.pages) byYear[yr].pages += b.pages;
+            if (yr === curYear) finishedCurYear++;
+          }
+        } else if (b.shelf === 'reading') {
+          reading++;
+        } else {
+          want++;
+        }
+        const lg = effectiveLang(b);
+        langCounts[lg] = (langCounts[lg] || 0) + 1;
+        if (b.author) authorCounts[b.author] = (authorCounts[b.author] || 0) + 1;
+        if (b.topics) {
+          b.topics.split(',').map((t) => t.trim()).filter(Boolean).forEach((t) => topicSet.add(t));
+        }
+      });
+
+      const yearsDesc = Object.values(byYear).sort((a, b) => Number(b.year) - Number(a.year));
+      const topAuthors = Object.entries(authorCounts)
+        .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+        .slice(0, 8);
+      const topics = topicSet.size ? Array.from(topicSet).sort((a, b) => a.localeCompare(b)) : TOPIC_PRESETS.slice();
+
+      return {
+        total: state.books.length,
+        read, reading, want, pagesRead,
+        avgRating: ratedCount ? (ratingSum / ratedCount).toFixed(1) : '—',
+        ratedCount, curYear, finishedCurYear,
+        yearsDesc, langCounts, topAuthors, topics
+      };
+    }
+
+    function initDefaultOpenReadGroup() {
+      if (state.openReadGroups.size > 0) return;
+      const curYear = String(new Date().getFullYear());
+      const readYears = state.books
+        .filter((b) => b.shelf === 'read' && b.date_read && /^\d{4}/.test(b.date_read))
+        .map((b) => b.date_read.slice(0, 4))
+        .sort((a, b) => Number(b) - Number(a));
+      const defaultYr = readYears.includes(curYear) ? curYear : (readYears[0] || curYear);
+      state.openReadGroups.add(defaultYr);
+    }
+
+    function hasActiveFilters() {
+      const f = state.filters;
+      return Boolean(f.q.trim() || f.lang || f.rating || f.length || f.yearRead || f.topic);
+    }
+
+    function activeFilterCount() {
+      const f = state.filters;
+      return [f.lang, f.rating, f.length, f.yearRead, f.topic].filter(Boolean).length;
+    }
+
+    function clearFilters() {
+      state.filters.q = '';
+      state.filters.lang = '';
+      state.filters.rating = '';
+      state.filters.length = '';
+      state.filters.yearRead = '';
+      state.filters.topic = '';
+      renderActiveScreen();
+    }
+
+    function filterAndSort(list, shelfContext) {
+      const f = state.filters;
+      const q = f.q.trim().toLowerCase();
+      const topicQ = f.topic.toLowerCase();
+
+      const out = list.filter((b) => {
+        if (q) {
+          const hay = `${b.title} ${b.author} ${b.additional_authors} ${b.notes} ${b.topics} ${b.publisher}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        if (f.lang && effectiveLang(b) !== f.lang) return false;
+        if (f.rating === '4+' && b.my_rating < 4) return false;
+        if (f.rating === '5' && b.my_rating !== 5) return false;
+        if (f.rating === 'unrated' && b.my_rating > 0) return false;
+        if (f.length) {
+          if (!b.pages) return false;
+          if (f.length === 'short' && b.pages >= 200) return false;
+          if (f.length === 'medium' && (b.pages < 200 || b.pages > 350)) return false;
+          if (f.length === 'long' && b.pages <= 350) return false;
+        }
+        if (f.yearRead) {
+          if (!b.date_read || !b.date_read.startsWith(f.yearRead)) return false;
+        }
+        if (topicQ) {
+          const hay = `${b.topics} ${b.title} ${b.notes}`.toLowerCase();
+          if (!hay.includes(topicQ)) return false;
+        }
+        return true;
+      });
+
+      // On Read tab, default "dateAddedDesc" behaves as "dateReadDesc"
+      const sortKey = (shelfContext === 'read' && f.sort === 'dateAddedDesc') ? 'dateReadDesc' : f.sort;
+      const cmpStr = (a, b) => (a || '').localeCompare(b || '', undefined, { sensitivity: 'base' });
+      const dateVal = (s) => (s ? s : '0000-00-00');
+
+      out.sort((a, b) => {
+        switch (sortKey) {
+          case 'dateReadDesc':
+            return dateVal(b.date_read).localeCompare(dateVal(a.date_read)) || cmpStr(a.title, b.title);
+          case 'titleAsc':
+            return cmpStr(a.title, b.title);
+          case 'authorAsc':
+            return cmpStr(a.author, b.author) || cmpStr(a.title, b.title);
+          case 'ratingDesc':
+            return (b.my_rating - a.my_rating) || cmpStr(a.title, b.title);
+          case 'pagesAsc': {
+            const pa = a.pages || Number.MAX_SAFE_INTEGER;
+            const pb = b.pages || Number.MAX_SAFE_INTEGER;
+            return (pa - pb) || cmpStr(a.title, b.title);
+          }
+          case 'pagesDesc':
+            return ((b.pages || 0) - (a.pages || 0)) || cmpStr(a.title, b.title);
+          case 'pubDesc':
+            return ((b.year_published || 0) - (a.year_published || 0)) || cmpStr(a.title, b.title);
+          case 'dateAddedDesc':
+          default:
+            return dateVal(b.date_added).localeCompare(dateVal(a.date_added)) || cmpStr(a.title, b.title);
+        }
+      });
+      return out;
+    }
+
+    // Shared HTML Builders
+    function renderStars(rating) {
+      if (!rating || rating <= 0) return '';
+      return `<span class="stars" aria-label="${rating} out of 5 stars"><span class="on">${'★'.repeat(rating)}</span><span class="off">${'★'.repeat(5 - rating)}</span></span>`;
+    }
+
+    function renderBookRow(b, opts = {}) {
+      const showWantPill = opts.wantPill && b.shelf === 'want';
+      let pillHtml = '';
+      if (showWantPill) {
+        if (b.queue_position) {
+          pillHtml = `<button type="button" class="queue-pill queued" data-q-remove="${esc(b.id)}">Up next ✕</button>`;
+        } else if (opts.queueCount >= 5) {
+          pillHtml = `<button type="button" class="queue-pill" disabled>Up next full</button>`;
+        } else {
+          pillHtml = `<button type="button" class="queue-pill" data-q-add="${esc(b.id)}">＋ Up next</button>`;
+        }
+      }
+      return `
+        <div class="book-row">
+          <button type="button" class="book-btn" data-open-book="${esc(b.id)}">
+            <span class="book-title">${esc(b.title)}</span>
+            <span class="book-author">${esc(b.author)}</span>
+            ${renderStars(b.my_rating)}
+          </button>
+          ${pillHtml}
+        </div>
+      `;
+    }
+
+    function renderControlsHtml(stats, totalMatching) {
+      const f = state.filters;
+      const afc = activeFilterCount();
+      const sortOpts = [
+        ['dateAddedDesc', 'Recently added'],
+        ['dateReadDesc', 'Recently finished'],
+        ['titleAsc', 'Title A–Z'],
+        ['authorAsc', 'Author A–Z'],
+        ['ratingDesc', 'Highest rated'],
+        ['pagesAsc', 'Shortest first'],
+        ['pagesDesc', 'Most pages'],
+        ['pubDesc', 'Newest published']
+      ];
+
+      let html = `
+        <div class="controls-bar">
+          <div class="search-wrap">
+            <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="liveSearchInput" value="${esc(f.q)}" placeholder="Search title, author or notes…" />
+            ${f.q ? '<button type="button" class="search-clr" id="btnClearSearch" aria-label="Clear search">✕</button>' : ''}
+          </div>
+          <select class="sort-sel" id="liveSortSel" aria-label="Sort books">
+            ${sortOpts.map(([v, l]) => `<option value="${v}"${f.sort === v ? ' selected' : ''}>${l}</option>`).join('')}
+          </select>
+          <button type="button" class="filter-toggle${afc > 0 || state.filtersOpen ? ' has-active' : ''}" id="btnToggleFilters">
+            Filters${afc > 0 ? ` · ${afc}` : ''}
+          </button>
+        </div>
+      `;
+
+      if (state.filtersOpen) {
+        const chip = (field, val, label) =>
+          `<button type="button" class="chip${f[field] === val ? ' active' : ''}" data-filter-field="${field}" data-filter-val="${esc(val)}">${esc(label)}</button>`;
+        html += `
+          <div class="filter-drawer">
+            <div class="chip-row">
+              <span class="chip-lbl">Language</span>
+              ${chip('lang', '', 'All')}
+              ${chip('lang', 'en', 'English')}
+              ${chip('lang', 'zh', '中文 Chinese')}
+              ${chip('lang', 'ja', '日本語 Japanese')}
+            </div>
+            <div class="chip-row">
+              <span class="chip-lbl">Rating</span>
+              ${chip('rating', '', 'Any')}
+              ${chip('rating', '4+', '4★ & up')}
+              ${chip('rating', '5', '5★ only')}
+              ${chip('rating', 'unrated', 'Unrated')}
+              <span class="chip-sep">|</span>
+              <span class="chip-lbl">Length</span>
+              ${chip('length', '', 'Any')}
+              ${chip('length', 'short', 'Short <200')}
+              ${chip('length', 'medium', '200–350')}
+              ${chip('length', 'long', '350+ pp')}
+            </div>
+            ${stats.yearsDesc.length ? `
+              <div class="chip-row">
+                <span class="chip-lbl">Year read</span>
+                ${chip('yearRead', '', 'Any year')}
+                ${stats.yearsDesc.map((y) => chip('yearRead', y.year, y.year)).join('')}
+              </div>
+            ` : ''}
+            <div class="chip-row">
+              <span class="chip-lbl">Topic</span>
+              ${chip('topic', '', 'All topics')}
+              ${stats.topics.map((t) => chip('topic', t, t)).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      if (hasActiveFilters()) {
+        html += `
+          <div class="filter-summary">
+            <span>${totalMatching} match your filters</span>
+            <button type="button" class="link-btn" id="btnClearAllFilters">Clear all filters</button>
+          </div>
+        `;
+      }
+      return html;
+    }
+
+    function bindControlEvents(container) {
+      const searchEl = container.querySelector('#liveSearchInput');
+      if (searchEl) {
+        searchEl.addEventListener('input', (e) => {
+          state.filters.q = e.target.value;
+          const pos = e.target.selectionStart;
+          renderActiveScreen();
+          const next = document.getElementById('liveSearchInput');
+          if (next) { next.focus(); try { next.setSelectionRange(pos, pos); } catch {} }
+        });
+      }
+      const clrBtn = container.querySelector('#btnClearSearch');
+      if (clrBtn) clrBtn.addEventListener('click', () => { state.filters.q = ''; renderActiveScreen(); });
+
+      const sortEl = container.querySelector('#liveSortSel');
+      if (sortEl) sortEl.addEventListener('change', (e) => { state.filters.sort = e.target.value; renderActiveScreen(); });
+
+      const filtBtn = container.querySelector('#btnToggleFilters');
+      if (filtBtn) filtBtn.addEventListener('click', () => { state.filtersOpen = !state.filtersOpen; renderActiveScreen(); });
+
+      container.querySelectorAll('[data-filter-field]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const field = btn.dataset.filterField;
+          const val = btn.dataset.filterVal;
+          state.filters[field] = (state.filters[field] === val && val !== '') ? '' : val;
+          renderActiveScreen();
+        });
+      });
+
+      const clrAll = container.querySelector('#btnClearAllFilters');
+      if (clrAll) clrAll.addEventListener('click', clearFilters);
+      const clrEmpty = container.querySelector('#btnClearEmptyFilters');
+      if (clrEmpty) clrEmpty.addEventListener('click', clearFilters);
+    }
+
+    function bindBookRowEvents(container) {
+      container.querySelectorAll('[data-open-book]').forEach((btn) => {
+        btn.addEventListener('click', () => openEditSheet(btn.dataset.openBook));
+      });
+      container.querySelectorAll('[data-q-add]').forEach((btn) => {
+        btn.addEventListener('click', () => addToUpNext(btn.dataset.qAdd));
+      });
+      container.querySelectorAll('[data-q-remove]').forEach((btn) => {
+        btn.addEventListener('click', () => removeFromUpNext(btn.dataset.qRemove));
+      });
+    }
+
+    // Screen Renderers
+    function updateChrome() {
+      const stats = getCounts();
+      $('topCount').textContent = String(stats.total);
+      $('navReadingBadge').textContent = String(stats.reading);
+      $('navWantBadge').textContent = String(stats.want);
+      $('navReadBadge').textContent = String(stats.read);
+      $('subReadingCnt').textContent = String(stats.reading);
+      $('subAllCnt').textContent = String(stats.total);
+
+      const dot = $('statusDot');
+      dot.classList.remove('offline', 'demo', 'syncing');
+      if (state.syncing) dot.classList.add('syncing');
+      if (state.cfg.demo || (!state.cfg.url || !state.cfg.key)) dot.classList.add('demo');
+      else if (!navigator.onLine || state.queue.length > 0) dot.classList.add('offline');
+
+      const qPill = $('queuePill');
+      if (state.queue.length > 0 && isConnected()) {
+        qPill.classList.remove('hidden');
+        $('queueCount').textContent = String(state.queue.length);
+      } else {
+        qPill.classList.add('hidden');
+      }
+
+      const showBanner = !state.cfg.demo && (!state.cfg.url || !state.cfg.key) && state.books.length === 0 && state.tab !== 'more';
+      $('setupBanner').classList.toggle('hidden', !showBanner);
+
+      // Update More screen status labels
+      const lbl = $('syncStatusLbl');
+      if (state.cfg.demo) {
+        lbl.textContent = `Sample Library mode (${state.books.length} books stored locally on this device).`;
+      } else if (!state.cfg.url || !state.cfg.key) {
+        lbl.textContent = 'Not connected. Paste your Apps Script Web App URL and API_KEY above.';
+      } else if (state.queue.length > 0) {
+        lbl.textContent = `${state.queue.length} pending change${state.queue.length > 1 ? 's' : ''} waiting to sync.${state.queue[0]._error ? ' Last error: ' + state.queue[0]._error : ''}`;
+      } else if (state.cfg.lastSync) {
+        lbl.textContent = `Synced (${state.books.length} books) · ${new Date(state.cfg.lastSync).toLocaleString()}`;
+      } else {
+        lbl.textContent = 'Ready to sync.';
+      }
+      $('queueActionsRow').classList.toggle('hidden', !(state.queue.length > 0 && isConnected()));
+    }
+
+    function renderReadingScreen() {
+      const mount = $('readingMount');
+      const stats = getCounts();
+      const isAll = state.readingSub === 'all';
+      $('subReadingBtn').classList.toggle('active', !isAll);
+      $('subAllBtn').classList.toggle('active', isAll);
+
+      const nightstand = state.books
+        .filter((b) => b.shelf === 'reading')
+        .sort((a, b) => (b.date_added || '').localeCompare(a.date_added || '') || a.title.localeCompare(b.title));
+
+      const base = isAll ? state.books : state.books.filter((b) => b.shelf === 'reading');
+      const filtered = filterAndSort(base, isAll ? 'all' : 'reading');
+      const filtering = hasActiveFilters();
+
+      let html = '';
+
+      // Hero: "On your nightstand"
+      if (!filtering || !isAll) {
+        html += `
+          <div class="sec-head">
+            <h2 class="sec-title">On your nightstand</h2>
+            <span class="sec-sub num">${nightstand.length} reading</span>
+          </div>
+        `;
+        if (nightstand.length) {
+          html += `<div class="card">${nightstand.map((b) => renderBookRow(b)).join('')}</div>`;
+        } else {
+          html += `<div class="empty-box"><p>Nothing on your nightstand yet.</p></div>`;
+        }
+      }
+
+      if (isAll || filtering || nightstand.length > 6) {
+        if (isAll) {
+          html += `<div class="sec-head" style="margin-top:14px"><h2 class="sec-title">All books</h2><span class="sec-sub num">${stats.read} read · ${stats.reading} reading · ${stats.want} want</span></div>`;
+        }
+        html += renderControlsHtml(stats, filtered.length);
+        if (isAll || filtering) {
+          if (filtered.length) {
+            const wantQ = state.books.filter((b) => b.shelf === 'want' && b.queue_position).length;
+            html += `<div class="card">${filtered.map((b) => renderBookRow(b, { wantPill: isAll, queueCount: wantQ })).join('')}</div>`;
+            html += `<div class="list-footer">Showing ${filtered.length} of ${base.length}</div>`;
+          } else {
+            html += `<div class="empty-box"><p>No matches.</p>${filtering ? '<button type="button" class="btn primary" id="btnClearEmptyFilters">Clear filters</button>' : ''}</div>`;
+          }
+        }
+      }
+
+      mount.innerHTML = html;
+      bindControlEvents(mount);
+      bindBookRowEvents(mount);
+    }
+
+    function renderWantScreen() {
+      const mount = $('wantMount');
+      const stats = getCounts();
+      const wantAll = state.books.filter((b) => b.shelf === 'want');
+      const queued = wantAll
+        .filter((b) => b.queue_position && b.queue_position > 0)
+        .sort((a, b) => a.queue_position - b.queue_position)
+        .slice(0, 5);
+      const queuedIds = new Set(queued.map((b) => b.id));
+      const filtering = hasActiveFilters();
+
+      // Exclude queued books only when unfiltered (per spec)
+      const listBase = filtering ? wantAll : wantAll.filter((b) => !queuedIds.has(b.id));
+      const filtered = filterAndSort(listBase, 'want');
+
+      let html = `
+        <div class="card upnext-card">
+          <div class="upnext-head">
+            <h2 class="sec-title">Up next</h2>
+            <span class="sec-sub num">${queued.length} / 5</span>
+          </div>
+          ${queued.length === 0 ? `<div class="upnext-empty">Nothing queued yet.</div>` : `
+            <div id="upnextList">
+              ${queued.map((b, idx) => `
+                <div class="upnext-item" draggable="true" data-drag-id="${esc(b.id)}">
+                  <span class="upnext-num num">${idx + 1}</span>
+                  <span class="drag-handle" aria-hidden="true">⠿</span>
+                  <button type="button" class="upnext-meta" data-open-book="${esc(b.id)}">
+                    <span class="t">${esc(b.title)}</span>
+                    <span class="a">${esc(b.author)}</span>
+                  </button>
+                  <div class="upnext-ctrls">
+                    <button type="button" class="mini-btn" data-q-move="${esc(b.id)}" data-dir="-1" ${idx === 0 ? 'disabled' : ''} aria-label="Move up">↑</button>
+                    <button type="button" class="mini-btn" data-q-move="${esc(b.id)}" data-dir="1" ${idx === queued.length - 1 ? 'disabled' : ''} aria-label="Move down">↓</button>
+                    <button type="button" class="mini-btn start" data-q-start="${esc(b.id)}">Start</button>
+                    <button type="button" class="mini-btn rm" data-q-remove="${esc(b.id)}" aria-label="Remove from Up next">✕</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      `;
+
+      html += renderControlsHtml(stats, filtered.length);
+
+      html += `
+        <div class="sec-head">
+          <h2 class="sec-title">All want to read</h2>
+          <span class="sec-sub num">${filtering ? `${filtered.length} shown` : `${listBase.length} beyond Up next`}</span>
+        </div>
+      `;
+
+      if (filtered.length) {
+        html += `<div class="card">${filtered.map((b) => renderBookRow(b, { wantPill: true, queueCount: queued.length })).join('')}</div>`;
+      } else if (!filtering && wantAll.length > 0 && listBase.length === 0) {
+        html += `<div class="empty-box"><p>Everything on this shelf is in Up next.</p></div>`;
+      } else {
+        html += `<div class="empty-box"><p>${filtering ? 'No matches.' : 'Nothing on this shelf yet.'}</p>${filtering ? '<button type="button" class="btn primary" id="btnClearEmptyFilters">Clear filters</button>' : ''}</div>`;
+      }
+
+      mount.innerHTML = html;
+      bindControlEvents(mount);
+      bindBookRowEvents(mount);
+
+      // Up Next buttons & drag-to-reorder
+      mount.querySelectorAll('[data-q-move]').forEach((btn) => {
+        btn.addEventListener('click', () => moveUpNext(btn.dataset.qMove, Number(btn.dataset.dir)));
+      });
+      mount.querySelectorAll('[data-q-start]').forEach((btn) => {
+        btn.addEventListener('click', () => startReadingBook(btn.dataset.qStart));
+      });
+      mount.querySelectorAll('.upnext-item').forEach((row) => {
+        row.addEventListener('dragstart', (e) => {
+          state.dragId = row.dataset.dragId;
+          row.classList.add('dragging');
+          e.dataTransfer.effectAllowed = 'move';
+        });
+        row.addEventListener('dragend', () => {
+          row.classList.remove('dragging');
+          mount.querySelectorAll('.upnext-item').forEach((r) => r.classList.remove('drag-over'));
+          state.dragId = null;
+        });
+        row.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          if (state.dragId && state.dragId !== row.dataset.dragId) {
+            row.classList.add('drag-over');
+          }
+        });
+        row.addEventListener('dragleave', () => row.classList.remove('drag-over'));
+        row.addEventListener('drop', (e) => {
+          e.preventDefault();
+          row.classList.remove('drag-over');
+          const targetId = row.dataset.dragId;
+          if (!state.dragId || state.dragId === targetId) return;
+          const ids = queued.map((b) => b.id);
+          const from = ids.indexOf(state.dragId);
+          const to = ids.indexOf(targetId);
+          if (from < 0 || to < 0) return;
+          ids.splice(to, 0, ids.splice(from, 1)[0]);
+          setUpNextOrder(ids);
+        });
+      });
+    }
+
+    function renderReadScreen() {
+      const mount = $('readMount');
+      const stats = getCounts();
+      const readAll = state.books.filter((b) => b.shelf === 'read');
+      const filtered = filterAndSort(readAll, 'read');
+      const filtering = hasActiveFilters();
+
+      let html = renderControlsHtml(stats, filtered.length);
+
+      if (!filtered.length) {
+        html += `<div class="empty-box"><p>${filtering ? 'No matches.' : 'Nothing finished yet.'}</p>${filtering ? '<button type="button" class="btn primary" id="btnClearEmptyFilters">Clear filters</button>' : ''}</div>`;
+        mount.innerHTML = html;
+        bindControlEvents(mount);
+        return;
+      }
+
+      // Year buckets: current year, -1, -2, "{cur-3} & earlier", "No finish date"
+      const curY = new Date().getFullYear();
+      const y1 = String(curY);
+      const y2 = String(curY - 1);
+      const y3 = String(curY - 2);
+      const olderKey = `${curY - 3} & earlier`;
+      const undatedKey = 'No finish date';
+
+      const buckets = new Map();
+      [y1, y2, y3, olderKey, undatedKey].forEach((k) => buckets.set(k, []));
+
+      filtered.forEach((b) => {
+        const yr = b.date_read && /^\d{4}/.test(b.date_read) ? b.date_read.slice(0, 4) : '';
+        if (!yr) buckets.get(undatedKey).push(b);
+        else if (yr === y1 || yr === y2 || yr === y3) buckets.get(yr).push(b);
+        else if (Number(yr) > curY) {
+          if (!buckets.has(yr)) buckets.set(yr, []);
+          buckets.get(yr).push(b);
+        } else {
+          buckets.get(olderKey).push(b);
+        }
+      });
+
+      initDefaultOpenReadGroup();
+
+      for (const [label, items] of buckets.entries()) {
+        if (!items.length) continue;
+        const pages = items.reduce((s, b) => s + (b.pages || 0), 0);
+        const isOpen = filtering || state.openReadGroups.has(label);
+        html += `
+          <div class="acc-card">
+            <button type="button" class="acc-hdr" data-acc-toggle="${esc(label)}">
+              <div class="acc-left">
+                <span class="acc-yr">${esc(label)}</span>
+                <span class="acc-meta num">${items.length} book${items.length === 1 ? '' : 's'}${pages ? ` · ${pages.toLocaleString()} pp` : ''}</span>
+              </div>
+              <span class="acc-chev">${isOpen ? '▾ Hide' : '▸ Show'}</span>
+            </button>
+            ${isOpen ? `<div class="acc-body">${items.map((b) => renderBookRow(b)).join('')}</div>` : ''}
+          </div>
+        `;
+      }
+
+      mount.innerHTML = html;
+      bindControlEvents(mount);
+      bindBookRowEvents(mount);
+      mount.querySelectorAll('[data-acc-toggle]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const k = btn.dataset.accToggle;
+          if (state.openReadGroups.has(k)) state.openReadGroups.delete(k);
+          else state.openReadGroups.add(k);
+          renderReadScreen();
+        });
+      });
+    }
+
+    function renderStatsScreen() {
+      const mount = $('statsMount');
+      const s = getCounts();
+      const topYears = s.yearsDesc.slice(0, 8);
+      const maxYearCount = topYears.reduce((m, y) => Math.max(m, y.count), 1);
+
+      mount.innerHTML = `
+        <div class="sec-head">
+          <h2 class="sec-title">Library overview</h2>
+          <button type="button" class="link-btn" id="btnStatsYearReview">Year review →</button>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-val num">${s.read}</div>
+            <div class="kpi-lbl">Finished</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val num">${s.pagesRead.toLocaleString()}</div>
+            <div class="kpi-lbl">Pages read</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val num">${s.avgRating === '—' ? '—' : `${s.avgRating} ★`}</div>
+            <div class="kpi-lbl">Average (${s.ratedCount} rated)</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val num">${s.finishedCurYear}</div>
+            <div class="kpi-lbl">Finished in ${s.curYear}</div>
+          </div>
+        </div>
+
+        <div class="card card-pad">
+          <div class="sec-head" style="margin:0 0 6px">
+            <h3 class="sec-title" style="font-size:18px">Finished by year</h3>
+            <span class="sec-sub">Tap a year for review</span>
+          </div>
+          ${topYears.length ? topYears.map((y) => `
+            <button type="button" class="bar-row" data-yr-open="${esc(y.year)}">
+              <span class="bar-yr num">${esc(y.year)}</span>
+              <span class="bar-track"><span class="bar-fill" style="width:${Math.max(4, Math.round((y.count / maxYearCount) * 100))}%"></span></span>
+              <span class="bar-meta num">${y.count} · ${y.pages.toLocaleString()} pp</span>
+            </button>
+          `).join('') : '<div class="status-note">No dated finishes yet.</div>'}
+        </div>
+
+        <div class="card card-pad">
+          <div class="sec-head" style="margin:0 0 10px">
+            <h3 class="sec-title" style="font-size:18px">Languages</h3>
+            <span class="sec-sub num">${s.total} books</span>
+          </div>
+          <div class="lang-pills">
+            <span class="lang-pill num">English · ${s.langCounts.en || 0}</span>
+            <span class="lang-pill num">中文 Chinese · ${s.langCounts.zh || 0}</span>
+            <span class="lang-pill num">日本語 Japanese · ${s.langCounts.ja || 0}</span>
+          </div>
+        </div>
+
+        <div class="card card-pad">
+          <div class="sec-head" style="margin:0 0 6px">
+            <h3 class="sec-title" style="font-size:18px">Most-collected authors</h3>
+          </div>
+          <div class="authors-line">
+            ${s.topAuthors.length ? s.topAuthors.map(([a, c]) => `${esc(a)} (${c})`).join(' · ') : '—'}
+          </div>
+        </div>
+
+        <button type="button" class="btn primary full" id="btnStatsOpenYr">Open Year Review Card</button>
+      `;
+
+      mount.querySelector('#btnStatsYearReview').addEventListener('click', () => openYearReview());
+      mount.querySelector('#btnStatsOpenYr').addEventListener('click', () => openYearReview());
+      mount.querySelectorAll('[data-yr-open]').forEach((btn) => {
+        btn.addEventListener('click', () => openYearReview(btn.dataset.yrOpen));
+      });
+    }
+
+    function renderActiveScreen() {
+      updateChrome();
+      document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
+      $('scr-' + state.tab).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.tab === state.tab);
+      });
+      if (state.tab === 'reading') renderReadingScreen();
+      else if (state.tab === 'want') renderWantScreen();
+      else if (state.tab === 'read') renderReadScreen();
+      else if (state.tab === 'stats') renderStatsScreen();
+      else if (state.tab === 'more') {
+        $('cfgUrl').value = state.cfg.url || '';
+        $('cfgKey').value = state.cfg.key || '';
+      }
+    }
+
+    // Mutations (Optimistic Local + Sync Queue)
+    function addToUpNext(bookId) {
+      const queued = state.books
+        .filter((b) => b.shelf === 'want' && b.queue_position)
+        .sort((a, b) => a.queue_position - b.queue_position)
+        .map((b) => b.id);
+      if (queued.includes(bookId) || queued.length >= 5) return;
+      queued.push(bookId);
+      setUpNextOrder(queued);
+      showToast(`Added to Up next (#${queued.length})`);
+    }
+
+    function removeFromUpNext(bookId) {
+      const queued = state.books
+        .filter((b) => b.shelf === 'want' && b.queue_position && b.id !== bookId)
+        .sort((a, b) => a.queue_position - b.queue_position)
+        .map((b) => b.id);
+      setUpNextOrder(queued);
+      showToast('Removed from Up next');
+    }
+
+    function moveUpNext(bookId, dir) {
+      const queued = state.books
+        .filter((b) => b.shelf === 'want' && b.queue_position)
+        .sort((a, b) => a.queue_position - b.queue_position)
+        .map((b) => b.id);
+      const i = queued.indexOf(bookId);
+      const j = i + dir;
+      if (i < 0 || j < 0 || j >= queued.length) return;
+      [queued[i], queued[j]] = [queued[j], queued[i]];
+      setUpNextOrder(queued);
+    }
+
+    function setUpNextOrder(orderedIds) {
+      const ids = orderedIds.slice(0, 5);
+      const posMap = new Map(ids.map((id, i) => [id, i + 1]));
+      state.books.forEach((b) => {
+        if (b.shelf === 'want') b.queue_position = posMap.get(b.id) || null;
+      });
+      persistBooks();
+      enqueueMutation({ action: 'reorderQueue', orderedIds: ids });
+      renderActiveScreen();
+      if (state.editingId) renderEditSheetBody();
+    }
+
+    function startReadingBook(bookId) {
+      patchBook(bookId, { shelf: 'reading', queue_position: null });
+      showToast('Moved to Currently Reading');
+    }
+
+    function patchBook(bookId, patch) {
+      const idx = state.books.findIndex((b) => b.id === bookId);
+      if (idx < 0) return null;
+      const prev = state.books[idx];
+      const merged = normalizeBook({ ...prev, ...patch });
+      const updated = applyLocalShelfRules(merged, prev.shelf);
+      state.books[idx] = updated;
+      if (prev.shelf !== updated.shelf || Object.prototype.hasOwnProperty.call(patch, 'queue_position')) {
+        compactLocalQueue();
+      }
+      persistBooks();
+      enqueueMutation({ action: 'updateBook', id: bookId, patch });
+      renderActiveScreen();
+      return updated;
+    }
+
+    function createBook(bookData) {
+      const raw = normalizeBook({
+        ...bookData,
+        id: 'bk_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        date_added: todayISO()
+      });
+      const finalBook = applyLocalShelfRules(raw, null);
+      state.books.unshift(finalBook);
+      persistBooks();
+      enqueueMutation({ action: 'addBook', book: finalBook });
+      renderActiveScreen();
+      return finalBook;
+    }
+
+    function removeBook(bookId) {
+      state.books = state.books.filter((b) => b.id !== bookId);
+      compactLocalQueue();
+      persistBooks();
+      enqueueMutation({ action: 'deleteBook', id: bookId });
+      renderActiveScreen();
+    }
+
+    // Add Book Sheet & Auto-Fill Lookup
+    function renderAddStars() {
+      const wrap = $('addStarPicker');
+      wrap.innerHTML = [1, 2, 3, 4, 5].map((n) =>
+        `<button type="button" class="star-btn${state.addRating >= n ? ' on' : ''}" data-add-star="${n}" aria-label="${n} stars">★</button>`
+      ).join('') + `<span class="star-lbl">${state.addRating ? `${state.addRating} / 5` : 'Unrated'}</span>`;
+      wrap.querySelectorAll('[data-add-star]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const v = Number(b.dataset.addStar);
+          state.addRating = state.addRating === v ? 0 : v;
+          renderAddStars();
+        });
+      });
+    }
+
+    function setAddShelf(sh) {
+      state.addShelf = sh;
+      if (sh !== 'read') state.addRating = 0;
+      $('addShelfPills').querySelectorAll('[data-shelf]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.shelf === sh);
+      });
+      $('addRatingWrap').classList.toggle('hidden', sh !== 'read');
+      renderAddStars();
+    }
+
+    function openAddSheet() {
+      $('addForm').reset();
+      $('lookupInput').value = '';
+      $('lookupResults').innerHTML = '';
+      $('lookupResults').classList.add('hidden');
+      $('addMoreWrap').classList.add('hidden');
+      $('btnToggleAddMore').textContent = 'More details — publisher, binding, ISBN, notes';
+      $('addErr').classList.add('hidden');
+
+      const defShelf = state.tab === 'reading' && state.readingSub === 'reading' ? 'reading'
+        : state.tab === 'read' ? 'read' : 'want';
+      state.addRating = 0;
+      setAddShelf(defShelf);
+      $('addOverlay').classList.add('open');
+      setTimeout(() => $('lookupInput').focus(), 120);
+    }
+
+    function closeAddSheet() {
+      $('addOverlay').classList.remove('open');
+    }
+
+    async function lookupBooksOnline() {
+      const q = $('lookupInput').value.trim();
+      const box = $('lookupResults');
+      if (!q) return;
+      const btn = $('btnLookup');
+      btn.disabled = true;
+      btn.textContent = '…';
+      box.classList.remove('hidden');
+      box.innerHTML = '<div class="status-note" style="margin:0">Searching…</div>';
+
+      const cleanIsbn = q.replace(/[-\s]/g, '');
+      const isIsbn = /^(\d{10}|\d{13}|97[89]\d{10})$/.test(cleanIsbn);
+      let results = [];
+
+      // 1. Try Google Books API
+      try {
+        const gq = isIsbn ? `isbn:${cleanIsbn}` : q;
+        const res = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(gq)}&maxResults=6`);
+        if (res.ok) {
+          const data = await res.json();
+          results = (data.items || []).map((item) => {
+            const v = item.volumeInfo || {};
+            const authors = v.authors || [];
+            const ids = v.industryIdentifiers || [];
+            const isbn13 = (ids.find((x) => x.type === 'ISBN_13') || {}).identifier || '';
+            const isbn10 = (ids.find((x) => x.type === 'ISBN_10') || {}).identifier || '';
+            const yrMatch = String(v.publishedDate || '').match(/\d{4}/);
+            const rawLang = (v.language || '').slice(0, 2).toLowerCase();
+            const lang = ['en', 'zh', 'ja'].includes(rawLang) ? rawLang : '';
+            return {
+              title: v.subtitle ? `${v.title}: ${v.subtitle}` : (v.title || ''),
+              author: authors[0] || '',
+              additional_authors: authors.slice(1).join(', '),
+              pages: v.pageCount || '',
+              year_published: yrMatch ? yrMatch[0] : '',
+              publisher: v.publisher || '',
+              language: lang,
+              isbn13, isbn: isbn10
+            };
+          }).filter((x) => x.title);
+        }
+      } catch {}
+
+      // 2. Fallback to Open Library if Google Books returned nothing
+      if (!results.length) {
+        try {
+          const olUrl = isIsbn
+            ? `https://openlibrary.org/search.json?isbn=${encodeURIComponent(cleanIsbn)}&limit=6`
+            : `https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&limit=6`;
+          const res = await fetch(olUrl);
+          if (res.ok) {
+            const data = await res.json();
+            results = (data.docs || []).map((d) => {
+              const authors = d.author_name || [];
+              const isbns = d.isbn || [];
+              const isbn13 = isbns.find((x) => x.length === 13) || '';
+              const isbn10 = isbns.find((x) => x.length === 10) || '';
+              const langMap = { eng: 'en', chi: 'zh', zho: 'zh', jpn: 'ja' };
+              const lang = (d.language || []).map((l) => langMap[l]).find(Boolean) || '';
+              return {
+                title: d.title || '',
+                author: authors[0] || '',
+                additional_authors: authors.slice(1).join(', '),
+                pages: d.number_of_pages_median || '',
+                year_published: d.first_publish_year || '',
+                publisher: (d.publisher && d.publisher[0]) || '',
+                language: lang,
+                isbn13, isbn: isbn10
+              };
+            }).filter((x) => x.title);
+          }
+        } catch {}
+      }
+
+      btn.disabled = false;
+      btn.textContent = 'Lookup';
+
+      if (!results.length) {
+        box.innerHTML = '<div class="status-note" style="margin:0">No matches found — fill in the fields below manually.</div>';
+        return;
+      }
+
+      box.innerHTML = results.map((r, i) => `
+        <button type="button" class="lookup-item" data-pick-idx="${i}">
+          <div class="lt">${esc(r.title)}</div>
+          <div class="lm">${esc(r.author || 'Unknown author')}${r.year_published ? ` · ${r.year_published}` : ''}${r.pages ? ` · ${r.pages} pp` : ''}${r.language ? ` · ${r.language}` : ''}</div>
+        </button>
+      `).join('');
+
+      box.querySelectorAll('[data-pick-idx]').forEach((el) => {
+        el.addEventListener('click', () => {
+          const r = results[Number(el.dataset.pickIdx)];
+          $('addTitle').value = r.title || '';
+          $('addAuthor').value = r.author || '';
+          $('addAddAuthors').value = r.additional_authors || '';
+          $('addPages').value = r.pages || '';
+          $('addYear').value = r.year_published || '';
+          $('addLang').value = r.language || '';
+          $('addPublisher').value = r.publisher || '';
+          $('addIsbn13').value = r.isbn13 || '';
+          $('addIsbn').value = r.isbn || '';
+          box.classList.add('hidden');
+          showToast('Filled book details — review and save');
+        });
+      });
+    }
+
+    // Book Detail / Edit Sheet
+    function openEditSheet(bookId) {
+      const b = state.books.find((x) => x.id === bookId);
+      if (!b) return;
+      state.editingId = bookId;
+      $('editSpine').style.background = spineColorFor(b.title);
+      $('editHdrTitle').textContent = b.title;
+      renderEditSheetBody();
+      $('editOverlay').classList.add('open');
+    }
+
+    function closeEditSheet() {
+      $('editOverlay').classList.remove('open');
+      state.editingId = null;
+    }
+
+    function renderEditSheetBody() {
+      const b = state.books.find((x) => x.id === state.editingId);
+      if (!b) { closeEditSheet(); return; }
+      $('editHdrTitle').textContent = b.title;
+      $('editSpine').style.background = spineColorFor(b.title);
+
+      const wantQ = state.books.filter((x) => x.shelf === 'want' && x.queue_position).length;
+      const pct = (b.pages && b.current_page) ? Math.min(100, Math.round((b.current_page / b.pages) * 100)) : null;
+      const curTopicsLower = (b.topics || '').split(',').map((t) => t.trim().toLowerCase()).filter(Boolean);
+
+      let queueHtml = '';
+      if (b.shelf === 'want') {
+        if (b.queue_position) {
+          queueHtml = `
+            <div class="queue-box">
+              <span><strong>#${b.queue_position}</strong> in Up next</span>
+              <button type="button" class="link-btn rust" id="editRmQueue">Remove from queue</button>
+            </div>
+          `;
+        } else if (wantQ >= 5) {
+          queueHtml = `<div class="queue-box"><span class="sec-sub">Up next is full (5 books).</span></div>`;
+        } else {
+          queueHtml = `
+            <div class="queue-box">
+              <span class="sec-sub">Up next queue (${wantQ}/5)</span>
+              <button type="button" class="icon-pill accent" id="editAddQueue">Add to Up next (#${wantQ + 1})</button>
+            </div>
+          `;
+        }
+      }
+
+      $('editBody').innerHTML = `
+        <div class="star-picker" id="editStars">
+          ${[1, 2, 3, 4, 5].map((n) => `<button type="button" class="star-btn${b.my_rating >= n ? ' on' : ''}" data-edit-star="${n}" aria-label="${n} stars">★</button>`).join('')}
+          <span class="star-lbl">${b.my_rating ? `${b.my_rating} / 5` : 'Tap to rate'}</span>
+        </div>
+
+        <label class="form-lbl">Move to shelf</label>
+        <div class="shelf-pills" id="editShelfPills">
+          <button type="button" class="shelf-pill${b.shelf === 'want' ? ' active' : ''}" data-eshelf="want">Want</button>
+          <button type="button" class="shelf-pill${b.shelf === 'reading' ? ' active' : ''}" data-eshelf="reading">Reading</button>
+          <button type="button" class="shelf-pill${b.shelf === 'read' ? ' active' : ''}" data-eshelf="read">Read</button>
+        </div>
+
+        ${queueHtml}
+
+        <form id="editForm" novalidate>
+          <label class="form-lbl" for="eTitle">Title</label>
+          <input id="eTitle" value="${esc(b.title)}" required />
+
+          <div class="grid-2">
+            <div>
+              <label class="form-lbl" for="eAuthor">Author</label>
+              <input id="eAuthor" value="${esc(b.author)}" required />
+            </div>
+            <div>
+              <label class="form-lbl" for="eAddAuthors">Additional authors</label>
+              <input id="eAddAuthors" value="${esc(b.additional_authors)}" />
+            </div>
+          </div>
+
+          <div class="section-divider">Publication details</div>
+          <div class="grid-2">
+            <div>
+              <label class="form-lbl" for="eYear">Year published</label>
+              <input id="eYear" inputmode="numeric" value="${esc(b.year_published || '')}" />
+            </div>
+            <div>
+              <label class="form-lbl" for="eOrigYear">Original year</label>
+              <input id="eOrigYear" inputmode="numeric" value="${esc(b.original_year || '')}" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label class="form-lbl" for="ePages">Pages</label>
+              <input id="ePages" inputmode="numeric" value="${esc(b.pages || '')}" />
+            </div>
+            <div>
+              <label class="form-lbl" for="eBinding">Binding / format</label>
+              <input id="eBinding" value="${esc(b.binding)}" />
+            </div>
+          </div>
+          <label class="form-lbl" for="ePublisher">Publisher</label>
+          <input id="ePublisher" value="${esc(b.publisher)}" />
+          <div class="grid-2">
+            <div>
+              <label class="form-lbl" for="eIsbn13">ISBN-13</label>
+              <input id="eIsbn13" value="${esc(b.isbn13)}" />
+            </div>
+            <div>
+              <label class="form-lbl" for="eIsbn">ISBN</label>
+              <input id="eIsbn" value="${esc(b.isbn)}" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label class="form-lbl" for="eLang">Language</label>
+              <select id="eLang">
+                <option value=""${!b.language ? ' selected' : ''}>Auto (${detectLang(b.title)})</option>
+                <option value="en"${b.language === 'en' ? ' selected' : ''}>English</option>
+                <option value="zh"${b.language === 'zh' ? ' selected' : ''}>中文 Chinese</option>
+                <option value="ja"${b.language === 'ja' ? ' selected' : ''}>日本語 Japanese</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-lbl" for="eReadCount">Times read</label>
+              <input id="eReadCount" inputmode="numeric" value="${esc(b.read_count || 0)}" />
+            </div>
+          </div>
+
+          <label class="form-lbl" for="eTopics">Topics</label>
+          <input id="eTopics" value="${esc(b.topics)}" placeholder="Comma-separated topics" />
+          <div class="topic-presets" id="eTopicPresets">
+            ${TOPIC_PRESETS.map((t) => `<button type="button" class="preset-chip${curTopicsLower.includes(t.toLowerCase()) ? ' added' : ''}" data-add-topic="${esc(t)}">+ ${esc(t)}</button>`).join('')}
+          </div>
+
+          <div class="section-divider">Your reading</div>
+          <div class="grid-2">
+            <div>
+              <label class="form-lbl" for="eDateAdded">Date added</label>
+              <input id="eDateAdded" type="date" value="${esc(b.date_added)}" />
+            </div>
+            ${b.shelf === 'read' ? `
+              <div>
+                <label class="form-lbl" for="eDateRead">Date finished</label>
+                <input id="eDateRead" type="date" value="${esc(b.date_read)}" />
+              </div>
+            ` : '<div></div>'}
+          </div>
+
+          ${b.shelf === 'reading' ? `
+            <label class="form-lbl" for="eCurPage">I'm on page ${b.pages ? `(of ${b.pages})` : ''}</label>
+            <input id="eCurPage" inputmode="numeric" value="${esc(b.current_page || '')}" placeholder="Current page" />
+            <div class="progress-wrap" id="eProgWrap">
+              <div class="sec-sub num" id="eProgLbl">${pct !== null ? `${pct}% through` : ''}</div>
+              ${pct !== null ? `<div class="progress-bar"><div class="progress-fill" id="eProgFill" style="width:${pct}%"></div></div>` : ''}
+            </div>
+          ` : ''}
+
+          <label class="form-lbl" for="eNotes">Notes</label>
+          <textarea id="eNotes" placeholder="What stayed with you? Would you reread it?">${esc(b.notes)}</textarea>
+
+          <button type="submit" class="btn primary full" id="btnSaveDetails" style="margin-top:14px">Save all details</button>
+        </form>
+
+        <div class="del-zone" id="delZone">
+          <button type="button" class="link-btn rust" id="btnStartDel">Remove from library</button>
+        </div>
+      `;
+
+      // Instant star rating
+      $('editStars').querySelectorAll('[data-edit-star]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const v = Number(btn.dataset.editStar);
+          const next = b.my_rating === v ? 0 : v;
+          patchBook(b.id, { my_rating: next });
+          renderEditSheetBody();
+        });
+      });
+
+      // Instant shelf switch
+      $('editShelfPills').querySelectorAll('[data-eshelf]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const nextShelf = btn.dataset.eshelf;
+          if (nextShelf === b.shelf) return;
+          patchBook(b.id, { shelf: nextShelf });
+          renderEditSheetBody();
+          showToast(`Moved to ${nextShelf === 'reading' ? 'Currently Reading' : nextShelf === 'read' ? 'Read' : 'Want to Read'}`);
+        });
+      });
+
+      const addQ = $('editAddQueue');
+      if (addQ) addQ.addEventListener('click', () => addToUpNext(b.id));
+      const rmQ = $('editRmQueue');
+      if (rmQ) rmQ.addEventListener('click', () => removeFromUpNext(b.id));
+
+      // Topic preset chips
+      $('eTopicPresets').querySelectorAll('[data-add-topic]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const t = btn.dataset.addTopic;
+          const inp = $('eTopics');
+          const cur = inp.value.split(',').map((x) => x.trim()).filter(Boolean);
+          if (!cur.some((x) => x.toLowerCase() === t.toLowerCase())) {
+            cur.push(t);
+            inp.value = cur.join(', ');
+            btn.classList.add('added');
+          }
+        });
+      });
+
+      // Live reading progress preview
+      const curPageEl = $('eCurPage');
+      if (curPageEl) {
+        curPageEl.addEventListener('input', () => {
+          const cp = parseInt(curPageEl.value.replace(/\D/g, ''), 10);
+          const tp = parseInt($('ePages').value.replace(/\D/g, ''), 10);
+          const wrap = $('eProgWrap');
+          if (cp > 0 && tp > 0) {
+            const p = Math.min(100, Math.round((cp / tp) * 100));
+            wrap.innerHTML = `<div class="sec-sub num">${p}% through</div><div class="progress-bar"><div class="progress-fill" style="width:${p}%"></div></div>`;
+          } else {
+            wrap.innerHTML = '';
+          }
+        });
+      }
+
+      // Save all details
+      $('editForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = $('eTitle').value.trim();
+        const author = $('eAuthor').value.trim();
+        if (!title || !author) {
+          showToast('Title and author are required');
+          return;
+        }
+        const numVal = (id) => {
+          const el = $(id);
+          if (!el) return undefined;
+          const digits = el.value.replace(/\D/g, '');
+          return digits ? Number(digits) : null;
+        };
+        const patch = {
+          title,
+          author,
+          additional_authors: $('eAddAuthors').value.trim(),
+          year_published: numVal('eYear'),
+          original_year: numVal('eOrigYear'),
+          pages: numVal('ePages'),
+          binding: $('eBinding').value.trim(),
+          publisher: $('ePublisher').value.trim(),
+          isbn13: $('eIsbn13').value.trim(),
+          isbn: $('eIsbn').value.trim(),
+          language: $('eLang').value,
+          read_count: numVal('eReadCount') || 0,
+          topics: $('eTopics').value.trim(),
+          date_added: $('eDateAdded').value,
+          notes: $('eNotes').value
+        };
+        if ($('eDateRead')) patch.date_read = $('eDateRead').value;
+        if ($('eCurPage')) patch.current_page = numVal('eCurPage');
+
+        patchBook(b.id, patch);
+        const btn = $('btnSaveDetails');
+        btn.textContent = 'Saved ✓';
+        setTimeout(() => { if (btn) btn.textContent = 'Save all details'; }, 1800);
+      });
+
+      // Two-step delete
+      $('btnStartDel').addEventListener('click', () => {
+        $('delZone').innerHTML = `
+          <div class="sec-sub" style="margin-bottom:8px">Remove this book for good?</div>
+          <div class="btn-row" style="justify-content:center;margin-top:0">
+            <button type="button" class="btn danger" id="btnConfirmDel">Yes, remove</button>
+            <button type="button" class="btn" id="btnCancelDel">Keep it</button>
+          </div>
+        `;
+        $('btnConfirmDel').addEventListener('click', () => {
+          removeBook(b.id);
+          closeEditSheet();
+          showToast('Book removed');
+        });
+        $('btnCancelDel').addEventListener('click', () => renderEditSheetBody());
+      });
+    }
+
+    // Year Review Overlay
+    function openYearReview(yearStr) {
+      const s = getCounts();
+      const curY = String(new Date().getFullYear());
+      const years = s.yearsDesc.length
+        ? s.yearsDesc.map((y) => y.year)
+        : [curY, String(Number(curY) - 1), String(Number(curY) - 2)];
+      if (!years.includes(curY)) years.unshift(curY);
+      state.yrYear = yearStr || (years.includes(curY) ? curY : years[0]);
+      renderYearReview(years);
+      $('yrOverlay').classList.add('open');
+    }
+
+    function renderYearReview(years) {
+      const yr = state.yrYear;
+      $('yrPills').innerHTML = years.map((y) =>
+        `<button type="button" class="chip${y === yr ? ' active' : ''}" data-yr-pick="${esc(y)}">${esc(y)}</button>`
+      ).join('');
+      $('yrPills').querySelectorAll('[data-yr-pick]').forEach((b) => {
+        b.addEventListener('click', () => {
+          state.yrYear = b.dataset.yrPick;
+          renderYearReview(years);
+        });
+      });
+
+      const items = state.books
+        .filter((b) => b.shelf === 'read' && b.date_read && b.date_read.startsWith(yr))
+        .sort((a, b) => a.date_read.localeCompare(b.date_read) || a.title.localeCompare(b.title));
+
+      const pages = items.reduce((sum, b) => sum + (b.pages || 0), 0);
+      const rated = items.filter((b) => b.my_rating > 0);
+      const avg = rated.length ? (rated.reduce((sum, b) => sum + b.my_rating, 0) / rated.length).toFixed(1) : null;
+
+      let totals = `${items.length} book${items.length === 1 ? '' : 's'} finished`;
+      if (pages > 0) totals += ` · ${pages.toLocaleString()} pages`;
+      if (avg) totals += ` · averaged ${avg} ★ across ${rated.length} rated`;
+
+      $('yrCard').innerHTML = `
+        <div class="yr-eyebrow">MY YEAR IN BOOKS</div>
+        <div class="yr-num num">${esc(yr)}</div>
+        <div class="yr-totals">${items.length ? totals : `No books finished in ${esc(yr)}.`}</div>
+        ${items.length ? `
+          <div class="yr-list">
+            ${items.map((b) => renderBookRow(b)).join('')}
+          </div>
+        ` : ''}
+        <div class="yr-footer">Antigravity Reading · ${esc(yr)} · ${items.length} book${items.length === 1 ? '' : 's'}</div>
+      `;
+
+      $('yrCard').querySelectorAll('[data-open-book]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          $('yrOverlay').classList.remove('open');
+          openEditSheet(btn.dataset.openBook);
+        });
+      });
+    }
+
+    // Export / Import Utilities
+    function downloadBlob(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function exportHtmlArchive() {
+      const s = getCounts();
+      const rows = state.books.map((b) => {
+        const meta = [b.year_published, effectiveLang(b), b.pages ? `${b.pages} pp` : '', b.topics].filter(Boolean).join(' · ');
+        const shelfLbl = b.shelf === 'reading' ? 'Currently Reading' : b.shelf === 'read' ? 'Read' : 'Want to Read';
+        return `<article class="book"><div class="shelf">${esc(shelfLbl)}</div><h2>${esc(b.title)}</h2><p class="author">${esc(b.author)}${b.additional_authors ? ` with ${esc(b.additional_authors)}` : ''} <span class="rating">${'★'.repeat(b.my_rating || 0)}</span></p><p class="meta">${esc(meta)}${b.date_read ? ` · finished ${esc(b.date_read)}` : ''}</p>${b.notes ? `<p class="notes">${esc(b.notes)}</p>` : ''}</article>`;
+      }).join('\n');
+      const doc = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Antigravity Reading Export — ${todayISO()}</title><style>body{font-family:system-ui,sans-serif;max-width:860px;margin:0 auto;padding:24px 16px;background:#faf6ef;color:#211a13}.book{background:#fff;border:1px solid #e6ddd0;border-radius:12px;padding:14px;margin:10px 0}.shelf{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#2f4a3c}h2{margin:4px 0;font-size:18px}.rating{color:#a07d2c}.meta,.notes{font-size:13.5px;color:#7a6f61;margin:4px 0}</style></head><body><h1>Reading Library</h1><p>Exported ${todayISO()} · ${s.total} books · ${s.read} read · ${s.reading} reading · ${s.want} want</p>${rows}<script type="application/json">${JSON.stringify(state.books)}<\/script></body></html>`;
+      downloadBlob(`antigravity-reading-${todayISO()}.html`, doc, 'text/html;charset=utf-8');
+      showToast('HTML archive exported');
+    }
+
+    // Event Wiring
+    document.querySelectorAll('.nav-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.tab = btn.dataset.tab;
+        renderActiveScreen();
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      });
+    });
+
+    $('subReadingBtn').addEventListener('click', () => { state.readingSub = 'reading'; renderReadingScreen(); });
+    $('subAllBtn').addEventListener('click', () => { state.readingSub = 'all'; renderReadingScreen(); });
+    $('btnQuickAdd').addEventListener('click', openAddSheet);
+    $('btnCloseAdd').addEventListener('click', closeAddSheet);
+    $('addOverlay').addEventListener('click', (e) => { if (e.target === $('addOverlay')) closeAddSheet(); });
+
+    $('btnCloseEdit').addEventListener('click', closeEditSheet);
+    $('editOverlay').addEventListener('click', (e) => { if (e.target === $('editOverlay')) closeEditSheet(); });
+
+    $('btnYearReview').addEventListener('click', () => openYearReview());
+    $('btnCloseYr').addEventListener('click', () => $('yrOverlay').classList.remove('open'));
+    $('queuePill').addEventListener('click', () => flushQueue(true));
+    $('btnGoSetup').addEventListener('click', () => { state.tab = 'more'; renderActiveScreen(); });
+
+    $('btnTheme').addEventListener('click', () => {
+      const currentlyDark = document.documentElement.classList.contains('dark');
+      state.theme = currentlyDark ? 'light' : 'dark';
+      localStorage.setItem(LS.THEME, state.theme);
+      applyTheme();
+    });
+    document.querySelectorAll('[data-theme-opt]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.theme = btn.dataset.themeOpt;
+        localStorage.setItem(LS.THEME, state.theme);
+        applyTheme();
+      });
+    });
+
+    // Add form events
+    $('addShelfPills').querySelectorAll('[data-shelf]').forEach((btn) => {
+      btn.addEventListener('click', () => setAddShelf(btn.dataset.shelf));
+    });
+    $('btnToggleAddMore').addEventListener('click', () => {
+      const w = $('addMoreWrap');
+      const hidden = w.classList.toggle('hidden');
+      $('btnToggleAddMore').textContent = hidden
+        ? 'More details — publisher, binding, ISBN, notes'
+        : 'Hide extra details';
+    });
+    $('btnLookup').addEventListener('click', lookupBooksOnline);
+    $('lookupInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); lookupBooksOnline(); }
+    });
+    $('addForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = $('addTitle').value.trim();
+      const author = $('addAuthor').value.trim();
+      const err = $('addErr');
+      if (!title || !author) {
+        err.textContent = 'Title and author are both needed.';
+        err.classList.remove('hidden');
+        return;
+      }
+      err.classList.add('hidden');
+      const digits = (id) => {
+        const d = $(id).value.replace(/\D/g, '');
+        return d ? Number(d) : null;
+      };
+      createBook({
+        title,
+        author,
+        additional_authors: $('addAddAuthors').value.trim(),
+        shelf: state.addShelf,
+        my_rating: state.addShelf === 'read' ? state.addRating : 0,
+        pages: digits('addPages'),
+        year_published: digits('addYear'),
+        original_year: digits('addOrigYear'),
+        language: $('addLang').value,
+        topics: $('addTopics').value.trim(),
+        binding: $('addBinding').value.trim(),
+        publisher: $('addPublisher').value.trim(),
+        isbn13: $('addIsbn13').value.trim(),
+        isbn: $('addIsbn').value.trim(),
+        notes: $('addNotes').value
+      });
+      closeAddSheet();
+      showToast('Added to library');
+    });
+
+    // Settings / More events
+    $('btnToggleKey').addEventListener('click', () => {
+      const inp = $('cfgKey');
+      const isPw = inp.type === 'password';
+      inp.type = isPw ? 'text' : 'password';
+      $('btnToggleKey').textContent = isPw ? 'Hide' : 'Show';
+    });
+
+    $('btnSaveSync').addEventListener('click', async () => {
+      const url = $('cfgUrl').value.trim();
+      const key = $('cfgKey').value.trim();
+      if (!url || !key) { showToast('Enter both Web App URL and API_KEY'); return; }
+      state.cfg.url = url;
+      state.cfg.key = key;
+      state.cfg.demo = false;
+      persistCfg();
+      await syncFromSheet(true);
+    });
+
+    $('btnTestConn').addEventListener('click', async () => {
+      const url = $('cfgUrl').value.trim();
+      const key = $('cfgKey').value.trim();
+      if (!url || !key) { showToast('Enter both Web App URL and API_KEY'); return; }
+      const prev = { ...state.cfg };
+      state.cfg.url = url; state.cfg.key = key; state.cfg.demo = false;
+      try {
+        const res = await apiGet('ping');
+        showToast(`Connected · ${res.count} books in Sheet`);
+      } catch (err) {
+        state.cfg = prev;
+        showToast('Connection failed: ' + (err?.message || 'error'));
+      }
+    });
+
+    $('btnSyncNow').addEventListener('click', () => syncFromSheet(true));
+    $('btnRetryQueue').addEventListener('click', () => flushQueue(true));
+    $('btnDropQueue').addEventListener('click', () => {
+      state.queue = [];
+      persistQueue();
+      updateChrome();
+      showToast('Pending queue cleared');
+    });
+
+    $('btnExportJson').addEventListener('click', () => {
+      downloadBlob(`antigravity-reading-${todayISO()}.json`, JSON.stringify(state.books, null, 2), 'application/json');
+      showToast('JSON backup exported');
+    });
+    $('btnExportHtml').addEventListener('click', exportHtmlArchive);
+    $('btnImportJson').addEventListener('click', () => $('importFileInput').click());
+    $('importFileInput').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        const arr = Array.isArray(parsed) ? parsed : (parsed.books || []);
+        if (!arr.length) { showToast('No books found in file'); return; }
+        const existingIds = new Set(state.books.map((b) => b.id));
+        const added = [];
+        arr.forEach((raw) => {
+          const nb = normalizeBook(raw);
+          if (nb.title && nb.author && !existingIds.has(nb.id)) {
+            existingIds.add(nb.id);
+            state.books.push(nb);
+            added.push(nb);
+          }
+        });
+        compactLocalQueue();
+        persistBooks();
+        if (added.length && isConnected()) {
+          enqueueMutation({ action: 'bulkImport', books: added });
+        }
+        renderActiveScreen();
+        showToast(`Imported ${added.length} new book${added.length === 1 ? '' : 's'}`);
+      } catch {
+        showToast('Invalid JSON file');
+      } finally {
+        e.target.value = '';
+      }
+    });
+
+    $('btnLoadDemo').addEventListener('click', () => {
+      state.cfg.demo = true;
+      persistCfg();
+      state.books = SAMPLE_BOOKS.map(normalizeBook);
+      persistBooks();
+      state.tab = 'reading';
+      initDefaultOpenReadGroup();
+      renderActiveScreen();
+      showToast('Loaded sample library');
+    });
+
+    $('btnClearLocal').addEventListener('click', () => {
+      state.books = [];
+      state.queue = [];
+      state.cfg.demo = false;
+      persistBooks();
+      persistQueue();
+      persistCfg();
+      renderActiveScreen();
+      showToast('Local cache cleared');
+    });
+
+    window.addEventListener('online', () => {
+      updateChrome();
+      flushQueue(false);
+    });
+    window.addEventListener('offline', updateChrome);
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeAddSheet();
+        closeEditSheet();
+        $('yrOverlay').classList.remove('open');
+      }
+    });
+
+    // Boot
+    applyTheme();
+    initDefaultOpenReadGroup();
+    renderActiveScreen();
+    if (isConnected()) {
+      flushQueue(false).then(() => syncFromSheet(false));
+    }
+
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('./sw.js').then((reg) => {
+        reg.update().catch(() => {});
+      }).catch(() => {});
+    }
+  })();
+  </script>
+</body>
+</html>

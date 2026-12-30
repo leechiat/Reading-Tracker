@@ -1,0 +1,19 @@
+{
+  "name": "Antigravity Reading",
+  "short_name": "Reading",
+  "description": "Personal reading tracker PWA backed by your private Google Sheet.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#faf6ef",
+  "theme_color": "#2f4a3c",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
