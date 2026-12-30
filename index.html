@@ -327,6 +327,21 @@
     .filter-toggle.has-active {
       background: var(--accent-soft); border-color: var(--accent); color: var(--accent);
     }
+    .nlb-toggle {
+      height: 38px; padding: 0 11px; border-radius: 10px; flex-shrink: 0;
+      background: var(--surface); border: 1px solid var(--border);
+      font-size: 12.5px; font-weight: 600; color: var(--text);
+      display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+    }
+    .nlb-toggle.active {
+      background: var(--accent); border-color: var(--accent); color: var(--accent-fg);
+    }
+    .nlb-check-row {
+      display: inline-flex; align-items: center; gap: 8px; margin-top: 10px;
+      padding: 7px 11px; border-radius: 10px; font-size: 13px; font-weight: 600;
+      background: var(--surface); border: 1px solid var(--border); cursor: pointer;
+    }
+    .nlb-check-row input { width: auto; margin: 0; accent-color: var(--accent); }
     .filter-drawer {
       background: var(--surface); border: 1px solid var(--border);
       border-radius: var(--radius); padding: 10px 12px; margin-bottom: 10px;
@@ -733,7 +748,7 @@
             <button class="btn" id="btnLoadDemo">Load Sample Library</button>
             <button class="btn danger" id="btnClearLocal">Clear Local Cache</button>
           </div>
-          <div class="status-note" id="appVersionNote">Antigravity Reading v1 · Zero-data GitHub Pages PWA shell.</div>
+          <div class="status-note" id="appVersionNote">Antigravity Reading v2 · Zero-data GitHub Pages PWA shell.</div>
         </div>
       </section>
     </main>
@@ -844,6 +859,11 @@
             </div>
           </div>
 
+          <label class="nlb-check-row">
+            <input type="checkbox" id="addNlbAudio" />
+            <span>🎧 NLB audiobook available</span>
+          </label>
+
           <div style="margin:12px 0 6px">
             <button type="button" class="link-btn" id="btnToggleAddMore">More details — publisher, binding, ISBN, notes</button>
           </div>
@@ -930,7 +950,7 @@
     ];
 
     const TOPIC_PRESETS = [
-      'Personal growth', 'Business & finance', 'Biography', 'Psychology',
+      'NLB audiobook', 'Personal growth', 'Business & finance', 'Biography', 'Psychology',
       'Health', 'History', 'Philosophy', 'Fiction', 'Science', 'Memoir'
     ];
 
@@ -939,13 +959,18 @@
       { id: 'demo_2', title: '人は話し方が9割', author: '永松茂久', shelf: 'reading', my_rating: 0, pages: 240, current_page: 45, year_published: 2019, date_added: '2026-11-09', date_read: '', read_count: 0, language: 'ja', topics: 'personal growth', notes: '' },
       { id: 'demo_3', title: '钱图：金钱流转的底层逻辑', author: '小Lin', shelf: 'reading', my_rating: 0, pages: 280, current_page: null, year_published: 2026, date_added: '2026-11-09', date_read: '', read_count: 0, language: 'zh', topics: 'business & finance', notes: '' },
       { id: 'demo_4', title: 'Situated: Find the People and Places That Bring Out Your Best', author: 'Angela Duckworth', shelf: 'want', my_rating: 0, pages: 352, year_published: 2026, date_added: '2026-11-09', date_read: '', read_count: 0, language: 'en', topics: 'personal growth, psychology', queue_position: 1, notes: 'Sequel to Grit.' },
-      { id: 'demo_5', title: 'Thinking in Bets', author: 'Annie Duke', shelf: 'want', my_rating: 0, pages: 288, year_published: 2018, date_added: '2026-10-12', date_read: '', read_count: 0, language: 'en', topics: 'decision-making', queue_position: 2, notes: 'NLB audiobook available.' },
+      { id: 'demo_5', title: 'Thinking in Bets', author: 'Annie Duke', shelf: 'want', my_rating: 0, pages: 288, year_published: 2018, date_added: '2026-10-12', date_read: '', read_count: 0, language: 'en', topics: 'decision-making, NLB audiobook', queue_position: 2, notes: 'NLB audiobook available.' },
       { id: 'demo_6', title: 'Atomic Habits', author: 'James Clear', shelf: 'read', my_rating: 5, pages: 319, year_published: 2018, date_added: '2025-01-03', date_read: '2026-03-14', read_count: 1, language: 'en', topics: 'personal growth', notes: '' },
       { id: 'demo_7', title: 'Being Mortal', author: 'Atul Gawande', shelf: 'read', my_rating: 5, pages: 282, year_published: 2014, date_added: '2024-06-11', date_read: '2025-08-22', read_count: 1, language: 'en', topics: 'health, memoir', notes: '' },
       { id: 'demo_8', title: 'Antifragile', author: 'Nassim Nicholas Taleb', shelf: 'read', my_rating: 5, pages: 426, year_published: 2012, date_added: '2023-04-01', date_read: '2024-05-19', read_count: 1, language: 'en', topics: 'philosophy, finance', notes: '' }
     ];
 
     const $ = (id) => document.getElementById(id);
+
+    function hasNlbAudio(b) {
+      const hay = `${b.topics || ''} ${b.notes || ''} ${b.binding || ''}`.toLowerCase();
+      return hay.includes('nlb audiobook') || (hay.includes('nlb') && hay.includes('audiobook')) || hay.includes('libby audiobook');
+    }
 
     function loadJson(key, fallback) {
       try {
@@ -1066,7 +1091,8 @@
         rating: '',
         length: '',
         yearRead: '',
-        topic: ''
+        topic: '',
+        nlbAudio: false
       },
       openReadGroups: new Set(),
       editingId: null,
@@ -1289,7 +1315,7 @@
 
     function hasActiveFilters() {
       const f = state.filters;
-      return Boolean(f.q.trim() || f.lang || f.rating || f.length || f.yearRead || f.topic);
+      return Boolean(f.q.trim() || f.lang || f.rating || f.length || f.yearRead || f.topic || f.nlbAudio);
     }
 
     function activeFilterCount() {
@@ -1304,6 +1330,7 @@
       state.filters.length = '';
       state.filters.yearRead = '';
       state.filters.topic = '';
+      state.filters.nlbAudio = false;
       renderActiveScreen();
     }
 
@@ -1313,6 +1340,10 @@
       const topicQ = f.topic.toLowerCase();
 
       const out = list.filter((b) => {
+        if (f.nlbAudio) {
+          if (!hasNlbAudio(b)) return false;
+          if (shelfContext !== 'read' && b.shelf === 'read') return false;
+        }
         if (q) {
           const hay = `${b.title} ${b.author} ${b.additional_authors} ${b.notes} ${b.topics} ${b.publisher}`.toLowerCase();
           if (!hay.includes(q)) return false;
@@ -1399,7 +1430,7 @@
       `;
     }
 
-    function renderControlsHtml(stats, totalMatching) {
+    function renderControlsHtml(stats, totalMatching, shelfContext = 'all') {
       const f = state.filters;
       const afc = activeFilterCount();
       const sortOpts = [
@@ -1413,6 +1444,15 @@
         ['pubDesc', 'Newest published']
       ];
 
+      const nlbCount = state.books.filter((b) => {
+        if (!hasNlbAudio(b)) return false;
+        if (shelfContext === 'want') return b.shelf === 'want';
+        if (shelfContext === 'reading') return b.shelf === 'reading';
+        if (shelfContext === 'all') return b.shelf !== 'read';
+        return false;
+      }).length;
+      const showNlbBtn = shelfContext !== 'read';
+
       let html = `
         <div class="controls-bar">
           <div class="search-wrap">
@@ -1423,6 +1463,11 @@
           <select class="sort-sel" id="liveSortSel" aria-label="Sort books">
             ${sortOpts.map(([v, l]) => `<option value="${v}"${f.sort === v ? ' selected' : ''}>${l}</option>`).join('')}
           </select>
+          ${showNlbBtn ? `
+            <button type="button" class="nlb-toggle${f.nlbAudio ? ' active' : ''}" id="btnToggleNlbAudio" title="Filter unread books with NLB audiobook">
+              🎧 NLB${nlbCount ? ` · ${nlbCount}` : ''}
+            </button>
+          ` : ''}
           <button type="button" class="filter-toggle${afc > 0 || state.filtersOpen ? ' has-active' : ''}" id="btnToggleFilters">
             Filters${afc > 0 ? ` · ${afc}` : ''}
           </button>
@@ -1434,6 +1479,13 @@
           `<button type="button" class="chip${f[field] === val ? ' active' : ''}" data-filter-field="${field}" data-filter-val="${esc(val)}">${esc(label)}</button>`;
         html += `
           <div class="filter-drawer">
+            ${showNlbBtn ? `
+              <div class="chip-row">
+                <span class="chip-lbl">Audio</span>
+                <button type="button" class="chip${!f.nlbAudio ? ' active' : ''}" data-nlb-val="0">All formats</button>
+                <button type="button" class="chip${f.nlbAudio ? ' active' : ''}" data-nlb-val="1">🎧 NLB Audiobook (unread · ${nlbCount})</button>
+              </div>
+            ` : ''}
             <div class="chip-row">
               <span class="chip-lbl">Language</span>
               ${chip('lang', '', 'All')}
@@ -1473,7 +1525,7 @@
       if (hasActiveFilters()) {
         html += `
           <div class="filter-summary">
-            <span>${totalMatching} match your filters</span>
+            <span>${totalMatching} ${f.nlbAudio && shelfContext !== 'read' ? 'unread NLB audiobook' + (totalMatching === 1 ? '' : 's') : 'match your filters'}</span>
             <button type="button" class="link-btn" id="btnClearAllFilters">Clear all filters</button>
           </div>
         `;
@@ -1497,6 +1549,16 @@
 
       const sortEl = container.querySelector('#liveSortSel');
       if (sortEl) sortEl.addEventListener('change', (e) => { state.filters.sort = e.target.value; renderActiveScreen(); });
+
+      const nlbBtn = container.querySelector('#btnToggleNlbAudio');
+      if (nlbBtn) nlbBtn.addEventListener('click', () => { state.filters.nlbAudio = !state.filters.nlbAudio; renderActiveScreen(); });
+
+      container.querySelectorAll('[data-nlb-val]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.filters.nlbAudio = btn.dataset.nlbVal === '1';
+          renderActiveScreen();
+        });
+      });
 
       const filtBtn = container.querySelector('#btnToggleFilters');
       if (filtBtn) filtBtn.addEventListener('click', () => { state.filtersOpen = !state.filtersOpen; renderActiveScreen(); });
@@ -1607,7 +1669,7 @@
         if (isAll) {
           html += `<div class="sec-head" style="margin-top:14px"><h2 class="sec-title">All books</h2><span class="sec-sub num">${stats.read} read · ${stats.reading} reading · ${stats.want} want</span></div>`;
         }
-        html += renderControlsHtml(stats, filtered.length);
+        html += renderControlsHtml(stats, filtered.length, isAll ? 'all' : 'reading');
         if (isAll || filtering) {
           if (filtered.length) {
             const wantQ = state.books.filter((b) => b.shelf === 'want' && b.queue_position).length;
@@ -1668,11 +1730,11 @@
         </div>
       `;
 
-      html += renderControlsHtml(stats, filtered.length);
+      html += renderControlsHtml(stats, filtered.length, 'want');
 
       html += `
         <div class="sec-head">
-          <h2 class="sec-title">All want to read</h2>
+          <h2 class="sec-title">${state.filters.nlbAudio ? 'NLB audiobooks (Want to read)' : 'All want to read'}</h2>
           <span class="sec-sub num">${filtering ? `${filtered.length} shown` : `${listBase.length} beyond Up next`}</span>
         </div>
       `;
@@ -1736,7 +1798,7 @@
       const filtered = filterAndSort(readAll, 'read');
       const filtering = hasActiveFilters();
 
-      let html = renderControlsHtml(stats, filtered.length);
+      let html = renderControlsHtml(stats, filtered.length, 'read');
 
       if (!filtered.length) {
         html += `<div class="empty-box"><p>${filtering ? 'No matches.' : 'Nothing finished yet.'}</p>${filtering ? '<button type="button" class="btn primary" id="btnClearEmptyFilters">Clear filters</button>' : ''}</div>`;
@@ -2563,6 +2625,10 @@
         const d = $(id).value.replace(/\D/g, '');
         return d ? Number(d) : null;
       };
+      const topicParts = $('addTopics').value.split(',').map((t) => t.trim()).filter(Boolean);
+      if ($('addNlbAudio').checked && !topicParts.some((t) => t.toLowerCase() === 'nlb audiobook')) {
+        topicParts.push('NLB audiobook');
+      }
       createBook({
         title,
         author,
@@ -2573,7 +2639,7 @@
         year_published: digits('addYear'),
         original_year: digits('addOrigYear'),
         language: $('addLang').value,
-        topics: $('addTopics').value.trim(),
+        topics: topicParts.join(', '),
         binding: $('addBinding').value.trim(),
         publisher: $('addPublisher').value.trim(),
         isbn13: $('addIsbn13').value.trim(),
